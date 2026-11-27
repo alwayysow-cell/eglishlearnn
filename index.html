@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LinguaFlow — English Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: var(--tg-theme-bg-color, #0f172a);
+            --secondary-bg: var(--tg-theme-secondary-bg-color, #1e293b);
+            --text: var(--tg-theme-text-color, #f8fafc);
+            --hint: var(--tg-theme-hint-color, #94a3b8);
+            --accent: var(--tg-theme-button-color, #3b82f6);
+            --accent-text: var(--tg-theme-button-text-color, #ffffff);
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text); padding: 14px; padding-bottom: 88px; min-height: 100vh; user-select: none; }
+
+        /* Шапка */
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--secondary-bg); padding: 12px 16px; border-radius: 16px; margin-bottom: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+        }
+        .badge { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 14px; }
+        .rank-pill { background: rgba(59, 130, 246, 0.18); color: #60a5fa; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+        /* Переключатель подрежимов внутри вкладки */
+        .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; background: var(--secondary-bg); padding: 5px; border-radius: 14px; }
+        .sub-tab {
+            flex: 1; padding: 8px; border: none; border-radius: 10px; background: transparent;
+            color: var(--hint); font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s;
+        }
+        .sub-tab.active { background: var(--accent); color: var(--accent-text); }
+
+        /* Экраны и карточки */
+        .screen { display: none; animation: fadeIn 0.2s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--secondary-bg); border-radius: 20px; padding: 20px; margin-bottom: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .word-title { font-size: 28px; font-weight: 800; margin-bottom: 6px; word-break: break-word; }
+        .level-tag { font-size: 11px; font-weight: 700; background: var(--accent); color: var(--accent-text); padding: 3px 8px; border-radius: 8px; text-transform: uppercase; }
+        .example-box { background: rgba(0,0,0,0.22); padding: 12px; border-radius: 12px; margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--hint); }
+
+        /* Кнопки */
+        .btn {
+            width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 15px; font-weight: 600;
+            cursor: pointer; transition: transform 0.1s; margin-bottom: 10px;
+            background: var(--accent); color: var(--accent-text); display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-danger { background: var(--error); color: #fff; }
+        .btn-option { background: rgba(255,255,255,0.06); color: var(--text); text-align: left; justify-content: flex-start; border: 1px solid rgba(255,255,255,0.08); }
+        .btn-option.correct { background: var(--success) !important; color: #fff; border-color: var(--success); }
+        .btn-option.wrong { background: var(--error) !important; color: #fff; border-color: var(--error); }
+
+        .speak-btn {
+            background: rgba(59, 130, 246, 0.2); border: none; color: #60a5fa;
+            width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+
+        /* Поля ввода */
+        input, select {
+            width: 100%; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(0,0,0,0.25); color: var(--text); font-size: 15px; margin-bottom: 12px; outline: none;
+        }
+
+        /* Flashcard (Карточка с переворотом) */
+        .flashcard {
+            min-height: 210px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; cursor: pointer; position: relative; border: 1px solid rgba(255,255,255,0.08);
+        }
+        .flashcard-hint { position: absolute; bottom: 14px; font-size: 12px; color: var(--hint); }
+
+        /* Конструктор фраз (Чипы слов) */
+        .sentence-area {
+            min-height: 58px; background: rgba(0,0,0,0.25); border-radius: 14px; padding: 10px;
+            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; border: 1px dashed rgba(255,255,255,0.2);
+        }
+        .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .word-chip {
+            background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid rgba(255,255,255,0.15);
+            padding: 8px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
+        }
+        .word-chip.used { opacity: 0.25; pointer-events: none; }
+
+        /* Чат */
+        .chat-box { height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; margin-bottom: 12px; }
+        .msg { max-width: 84%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; }
+        .msg.bot { background: rgba(255,255,255,0.08); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .msg.user { background: var(--accent); color: var(--accent-text); align-self: flex-end; border-bottom-right-radius: 4px; }
+        .grammar-tip { font-size: 12px; color: #fde047; margin-top: 5px; display: block; }
+
+        /* Нижняя навигация */
+        .nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: var(--secondary-bg);
+            display: flex; justify-content: space-around; padding: 10px 4px; border-top: 1px solid rgba(255,255,255,0.08);
+            z-index: 100;
+        }
+        .nav-item {
+            background: none; border: none; color: var(--hint); font-size: 11px; font-weight: 600;
+            display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+        }
+        .nav-item span { font-size: 20px; }
+        .nav-item.active { color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <!-- Верхняя панель -->
+    <div class="header">
+        <div class="badge">🔥 <span id="streak-val">1</span> дн.</div>
+        <div class="rank-pill" id="rank-val">🌱 Beginner</div>
+        <div class="badge">✨ <span id="xp-val">0</span> XP</div>
+    </div>
+
+    <!-- ЭКРАН 1: СЛОВА (КВИЗ + КАРТОЧКИ) -->
+    <div id="screen-words" class="screen active">
+        <div class="sub-tabs">
+            <button class="sub-tab active" onclick="switchWordMode('quiz', this)">🎯 Квиз</button>
+            <button class="sub-tab" onclick="switchWordMode('cards', this)">🃏 Карточки</button>
+        </div>
+
+        <!-- Режим Квиза -->
+        <div id="mode-quiz">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span class="level-tag" id="quiz-level">B1</span>
+                    <button class="speak-btn" onclick="speakCurrentWord()">🔊</button>
+                </div>
+                <div class="word-title" id="quiz-word">Resilient</div>
+                <div style="color:var(--hint); font-size:13px;">Выбери правильный перевод:</div>
+                <div class="example-box" id="quiz-example" style="display:none;"></div>
+            </div>
+            <div id="quiz-options"></div>
+            <button class="btn" id="next-quiz-btn" style="display:none;" onclick="loadQuiz()">➡️ Следующее слово</button>
+        </div>
+
+        <!-- Режим Карточек -->
+        <div id="mode-cards" style="display:none;">
+            <div class="card flashcard" onclick="flipCard()">
+                <button class="speak-btn" style="position:absolute; top:14px; right:14px;" onclick="event.stopPropagation(); speakFlashcard()">🔊</button>
+                <span class="level-tag" id="card-level" style="position:absolute; top:18px; left:18px;">B1</span>
+                <div class="word-title" id="card-front">Resilient</div>
+                <div id="card-back" style="display:none; margin-top:10px;">
+                    <div style="font-size:20px; font-weight:700; color:#60a5fa;" id="card-ru">Устойчивый</div>
+                    <div class="example-box" id="card-ex"></div>
+                </div>
+                <div class="flashcard-hint" id="card-hint">Нажми на карточку, чтобы перевернуть</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-danger" onclick="nextCard(false)">Не помню</button>
+                <button class="btn btn-success" onclick="nextCard(true)">Знаю (+10 XP)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: ПРАКТИКА (СПРИНТ + КОНСТРУКТОР ФРАЗ) -->
+    <div id="screen-practice" class="screen">
+        <div class="sub-tabs">
+            <button class="sub-tab active" onclick="switchPracticeMode('sprint', this)">✍️ Спринт</button>
+            <button class="sub-tab" onclick="switchPracticeMode('builder', this)">🧩 Фразы</button>
+        </div>
+
+        <!-- Подрежим Спринт -->
+        <div id="mode-sprint">
+            <div class="card">
+                <div style="color:var(--hint); font-size:13px; margin-bottom:6px;">Напиши слово на английском:</div>
+                <div class="word-title" id="sprint-ru">Неизбежный</div>
+                <div style="font-size:13px; color:#60a5fa; margin-top:6px;" id="sprint-hint">Подсказка: I•••••••••</div>
+            </div>
+            <input type="text" id="sprint-input" placeholder="Введи перевод на английском..." autocomplete="off">
+            <button class="btn" onclick="checkSprint()">Проверить (+25 XP)</button>
+            <div id="sprint-feedback" style="text-align:center; font-weight:700; margin-top:8px;"></div>
+        </div>
+
+        <!-- Подрежим Конструктор предложений -->
+        <div id="mode-builder" style="display:none;">
+            <div class="card">
+                <div style="color:var(--hint); font-size:13px; margin-bottom:6px;">Переведи предложение, нажимая на слова:</div>
+                <div style="font-size:20px; font-weight:700;" id="builder-ru">Перемены неизбежны.</div>
+            </div>
+            <div class="sentence-area" id="builder-answer"></div>
+            <div class="word-bank" id="builder-bank"></div>
+            <button class="btn" onclick="checkBuilder()">Проверить фразу (+30 XP)</button>
+            <div id="builder-feedback" style="text-align:center; font-weight:700; margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: ДИАЛОГИ (ROLEPLAY) -->
+    <div id="screen-chat" class="screen">
+        <select id="chat-scenario" onchange="resetChat()">
+            <option value="coffee">☕ Сценарий: Заказ кофе в Лондоне</option>
+            <option value="it">💻 Сценарий: Собеседование в IT-компанию</option>
+            <option value="travel">✈️ Сценарий: В аэропорту / Отеле</option>
+        </select>
+        <div class="card" style="padding:12px;">
+            <div class="chat-box" id="chat-box"></div>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="chat-input" placeholder="Пиши на английском..." style="margin-bottom:0;">
+                <button class="btn" style="width:auto; padding:0 18px; margin-bottom:0;" onclick="sendChatMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 4: СЛОВАРЬ И ОШИБКИ -->
+    <div id="screen-dict" class="screen">
+        <div class="card">
+            <h3 style="margin-bottom:8px;">🧠 Работа над ошибками (<span id="mistakes-count">0</span>)</h3>
+            <p style="font-size:13px; color:var(--hint); margin-bottom:12px;">Слова, в которых ты ошибся в квизе или карточках, попадают сюда.</p>
+            <button class="btn" onclick="startMistakesQuiz()">Повторить сложные слова</button>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom:10px;">➕ Добавить свое слово</h3>
+            <input type="text" id="new-en" placeholder="Английское слово (напр. Serendipity)">
+            <input type="text" id="new-ru" placeholder="Перевод (напр. Счастливая случайность)">
+            <input type="text" id="new-ex" placeholder="Пример в предложении (необязательно)">
+            <button class="btn" onclick="addCustomWord()">Сохранить в словарь (+20 XP)</button>
+        </div>
+    </div>
+
+    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+    <div class="nav">
+        <button class="nav-item active" onclick="switchTab('words', this)"><span>🎯</span>Слова</button>
+        <button class="nav-item" onclick="switchTab('practice', this)"><span>🧩</span>Практика</button>
+        <button class="nav-item" onclick="switchTab('chat', this)"><span>💬</span>Диалоги</button>
+        <button class="nav-item" onclick="switchTab('dict', this)"><span>📚</span>Словарь</button>
+    </div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
+
+    // База слов
+    const defaultWords = [
+        { en: "Resilient", ru: "Устойчивый / Гибкий", ex: "She is very resilient to stress.", lvl: "B2" },
+        { en: "Subtle", ru: "Тонкий / Неуловимый", ex: "There is a subtle difference.", lvl: "B2" },
+        { en: "Inevitable", ru: "Неизбежный", ex: "Change is inevitable.", lvl: "B1" },
+        { en: "Procrastinate", ru: "Откладывать на потом", ex: "Stop procrastinating and start coding!", lvl: "B1" },
+        { en: "Reliable", ru: "Надежный", ex: "He is a reliable friend.", lvl: "A2" },
+        { en: "Accomplish", ru: "Достигать / Выполнять", ex: "We accomplished our goal.", lvl: "B1" },
+        { en: "Figure out", ru: "Разобраться / Понять", ex: "I need to figure this out.", lvl: "B1" },
+        { en: "Exhausted", ru: "Измотанный / Уставший", ex: "I feel completely exhausted today.", lvl: "B1" },
+        { en: "Flawless", ru: "Безупречный", ex: "Your English is flawless!", lvl: "B2" },
+        { en: "Breathtaking", ru: "Захватывающий дух", ex: "The view from the mountain is breathtaking.", lvl: "B2" },
+        { en: "Opportunity", ru: "Возможность", ex: "Don't miss this great opportunity.", lvl: "A2" },
+        { en: "Assume", ru: "Предполагать", ex: "I assume you already know this.", lvl: "B1" }
+    ];
+
+    // База предложений для конструктора
+    const sentences = [
+        { ru: "Перемены неизбежны.", en: ["Change", "is", "inevitable"], extra: ["are", "subtle"] },
+        { ru: "Мне нужно в этом разобраться.", en: ["I", "need", "to", "figure", "this", "out"], extra: ["must", "up"] },
+        { ru: "Он очень надежный друг.", en: ["He", "is", "a", "reliable", "friend"], extra: ["the", "exhausted"] },
+        { ru: "Не упусти эту возможность.", en: ["Don't", "miss", "this", "opportunity"], extra: ["lose", "that"] },
+        { ru: "Мы достигли нашей цели.", en: ["We", "accomplished", "our", "goal"], extra: ["made", "their"] }
+    ];
+
+    // Состояние в localStorage
+    let state = JSON.parse(localStorage.getItem('linguaflow_v2')) || {
+        xp: 0,
+        streak: 1,
+        lastDate: new Date().toDateString(),
+        words: defaultWords,
+        mistakes: []
+    };
+
+    const today = new Date().toDateString();
+    if (state.lastDate !== today) {
+        state.streak += 1;
+        state.lastDate = today;
+        saveState();
+    }
+
+    function saveState() {
+        localStorage.setItem('linguaflow_v2', JSON.stringify(state));
+        updateHeader();
+    }
+
+    function haptic(type = 'light') {
+        if (!tg.HapticFeedback) return;
+        if (['success', 'error', 'warning'].includes(type)) tg.HapticFeedback.notificationOccurred(type);
+        else tg.HapticFeedback.impactOccurred(type);
+    }
+
+    function updateHeader() {
+        document.getElementById('xp-val').innerText = state.xp;
+        document.getElementById('streak-val').innerText = state.streak;
+        document.getElementById('mistakes-count').innerText = state.mistakes.length;
+
+        let rank = "🌱 Beginner";
+        if (state.xp >= 100) rank = "📘 Elementary";
+        if (state.xp >= 300) rank = "🚀 Intermediate";
+        if (state.xp >= 700) rank = "🔥 Upper-Int";
+        if (state.xp >= 1500) rank = "👑 Native Vibes";
+        document.getElementById('rank-val').innerText = rank;
+    }
+
+    // Навигация
+    function switchTab(tabName, el) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('screen-' + tabName).classList.add('active');
+        el.classList.add('active');
+        haptic('light');
+    }
+
+    function switchWordMode(mode, el) {
+        el.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('mode-quiz').style.display = mode === 'quiz' ? 'block' : 'none';
+        document.getElementById('mode-cards').style.display = mode === 'cards' ? 'block' : 'none';
+        if (mode === 'cards') loadFlashcard();
+    }
+
+    function switchPracticeMode(mode, el) {
+        el.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('mode-sprint').style.display = mode === 'sprint' ? 'block' : 'none';
+        document.getElementById('mode-builder').style.display = mode === 'builder' ? 'block' : 'none';
+        if (mode === 'builder') loadBuilder();
+    }
+
+    // Озвучка (TTS)
+    function speakText(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 0.92;
+            window.speechSynthesis.speak(u);
+        }
+    }
+
+    // ================= 1. КВИЗ =================
+    let currentWordObj = null;
+    let isMistakeMode = false;
+
+    function speakCurrentWord() { if (currentWordObj) speakText(currentWordObj.en); }
+
+    function loadQuiz() {
+        document.getElementById('next-quiz-btn').style.display = 'none';
+        document.getElementById('quiz-example').style.display = 'none';
+        const pool = (isMistakeMode && state.mistakes.length > 0) ? state.mistakes : state.words;
+        currentWordObj = pool[Math.floor(Math.random() * pool.length)];
+
+        document.getElementById('quiz-word').innerText = currentWordObj.en;
+        document.getElementById('quiz-level').innerText = isMistakeMode ? "🧠 Повтор" : currentWordObj.lvl;
+
+        let others = state.words.filter(w => w.en !== currentWordObj.en).sort(() => 0.5 - Math.random());
+        let options = [currentWordObj, ...others.slice(0, 3)].sort(() => 0.5 - Math.random());
+
+        const box = document.getElementById('quiz-options');
+        box.innerHTML = '';
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-option';
+            btn.innerText = opt.ru;
+            btn.onclick = () => handleQuizChoice(btn, opt.en === currentWordObj.en);
+            box.appendChild(btn);
+        });
+    }
+
+    function handleQuizChoice(btn, isCorrect) {
+        const buttons = document.querySelectorAll('#quiz-options .btn-option');
+        buttons.forEach(b => b.disabled = true);
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            state.xp += 15;
+            state.mistakes = state.mistakes.filter(m => m.en !== currentWordObj.en);
+            haptic('success');
+        } else {
+            btn.classList.add('wrong');
+            buttons.forEach(b => { if (b.innerText === currentWordObj.ru) b.classList.add('correct'); });
+            if (!state.mistakes.some(m => m.en === currentWordObj.en)) state.mistakes.push(currentWordObj);
+            haptic('error');
+        }
+
+        speakText(currentWordObj.en);
+        if (currentWordObj.ex) {
+            const exBox = document.getElementById('quiz-example');
+            exBox.innerText = "💡 " + currentWordObj.ex;
+            exBox.style.display = 'block';
+        }
+        document.getElementById('next-quiz-btn').style.display = 'block';
+        saveState();
+    }
+
+    function startMistakesQuiz() {
+        if (state.mistakes.length === 0) {
+            tg.showAlert("Ошибок нет! Все слова выучены.");
+            return;
+        }
+        isMistakeMode = true;
+        switchTab('words', document.querySelector('.nav-item'));
+        switchWordMode('quiz', document.querySelector('#screen-words .sub-tab'));
+        loadQuiz();
+    }
+
+    // ================= 2. КАРТОЧКИ (FLASHCARDS) =================
+    let flashcardObj = null;
+    function speakFlashcard() { if (flashcardObj) speakText(flashcardObj.en); }
+
+    function loadFlashcard() {
+        flashcardObj = state.words[Math.floor(Math.random() * state.words.length)];
+        document.getElementById('card-front').innerText = flashcardObj.en;
+        document.getElementById('card-level').innerText = flashcardObj.lvl;
+        document.getElementById('card-ru').innerText = flashcardObj.ru;
+        document.getElementById('card-ex').innerText = flashcardObj.ex || "Без примера";
+        document.getElementById('card-back').style.display = 'none';
+        document.getElementById('card-hint').style.display = 'block';
+    }
+
+    function flipCard() {
+        document.getElementById('card-back').style.display = 'block';
+        document.getElementById('card-hint').style.display = 'none';
+        speakText(flashcardObj.en);
+        haptic('light');
+    }
+
+    function nextCard(known) {
+        if (known) {
+            state.xp += 10;
+            state.mistakes = state.mistakes.filter(m => m.en !== flashcardObj.en);
+            haptic('success');
+        } else {
+            if (!state.mistakes.some(m => m.en === flashcardObj.en)) state.mistakes.push(flashcardObj);
+            haptic('warning');
+        }
+        saveState();
+        loadFlashcard();
+    }
+
+    // ================= 3. СПРИНТ (ПРАВОПИСАНИЕ) =================
+    let sprintTarget = null;
+    function loadSprint() {
+        sprintTarget = state.words[Math.floor(Math.random() * state.words.length)];
+        document.getElementById('sprint-ru').innerText = sprintTarget.ru;
+        document.getElementById('sprint-hint').innerText = `Подсказка: ${sprintTarget.en[0]}${'•'.repeat(sprintTarget.en.length - 1)} (${sprintTarget.en.length} симв.)`;
+        document.getElementById('sprint-input').value = '';
+        document.getElementById('sprint-feedback').innerText = '';
+    }
+
+    function checkSprint() {
+        const val = document.getElementById('sprint-input').value.trim().toLowerCase();
+        const fb = document.getElementById('sprint-feedback');
+        if (val === sprintTarget.en.toLowerCase()) {
+            fb.style.color = 'var(--success)';
+            fb.innerText = `🔥 Идеально! +25 XP (${sprintTarget.en})`;
+            state.xp += 25;
+            speakText(sprintTarget.en);
+            haptic('success');
+            saveState();
+            setTimeout(loadSprint, 1200);
+        } else {
+            fb.style.color = 'var(--error)';
+            fb.innerText = `❌ Правильно: ${sprintTarget.en}`;
+            haptic('error');
+        }
+    }
+
+    // ================= 4. КОНСТРУКТОР ПРЕДЛОЖЕНИЙ =================
+    let currentSentence = null;
+    let selectedWords = [];
+
+    function loadBuilder() {
+        currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+        selectedWords = [];
+        document.getElementById('builder-ru').innerText = currentSentence.ru;
+        document.getElementById('builder-feedback').innerText = '';
+
+        const pool = [...currentSentence.en, ...currentSentence.extra].sort(() => 0.5 - Math.random());
+        const bank = document.getElementById('builder-bank');
+        bank.innerHTML = '';
+
+        pool.forEach((word, idx) => {
+            const chip = document.createElement('button');
+            chip.className = 'word-chip';
+            chip.innerText = word;
+            chip.dataset.idx = idx;
+            chip.onclick = () => selectBuilderWord(word, chip);
+            bank.appendChild(chip);
+        });
+        renderBuilderAnswer();
+    }
+
+    function selectBuilderWord(word, chipEl) {
+        chipEl.classList.add('used');
+        selectedWords.push({ word, chipEl });
+        haptic('light');
+        renderBuilderAnswer();
+    }
+
+    function renderBuilderAnswer() {
+        const ansBox = document.getElementById('builder-answer');
+        ansBox.innerHTML = '';
+        selectedWords.forEach((item, index) => {
+            const chip = document.createElement('button');
+            chip.className = 'word-chip';
+            chip.style.background = 'var(--accent)';
+            chip.innerText = item.word;
+            chip.onclick = () => {
+                item.chipEl.classList.remove('used');
+                selectedWords.splice(index, 1);
+                renderBuilderAnswer();
+            };
+            ansBox.appendChild(chip);
+        });
+    }
+
+    function checkBuilder() {
+        const userStr = selectedWords.map(i => i.word).join(' ');
+        const targetStr = currentSentence.en.join(' ');
+        const fb = document.getElementById('builder-feedback');
+
+        if (userStr === targetStr) {
+            fb.style.color = 'var(--success)';
+            fb.innerText = "🎉 Отлично! Фраза собрана верно (+30 XP)";
+            state.xp += 30;
+            speakText(targetStr);
+            haptic('success');
+            saveState();
+            setTimeout(loadBuilder, 1400);
+        } else {
+            fb.style.color = 'var(--error)';
+            fb.innerText = `❌ Попробуй еще раз. Правильно: "${targetStr}"`;
+            haptic('error');
+        }
+    }
+
+    // ================= 5. ДИАЛОГИ =================
+    const scenarios = {
+        coffee: "Hi there! Welcome to London Coffee House. What can I get started for you today?",
+        it: "Hello! Thanks for joining the interview. Tell me briefly about your experience in development.",
+        travel: "Good evening! Welcome to Grand Hotel. Do you have a reservation under your name?"
+    };
+
+    function resetChat() {
+        const sc = document.getElementById('chat-scenario').value;
+        document.getElementById('chat-box').innerHTML =
+            `<div class="msg bot">${scenarios[sc]} <button class="speak-btn" style="width:26px;height:26px;font-size:13px;" onclick="speakText('${scenarios[sc]}')">🔊</button></div>`;
+    }
+
+    function sendChatMessage() {
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const box = document.getElementById('chat-box');
+        let tip = "";
+        if (/\bi\b/.test(text)) tip = "💡 «I» (я) всегда пишется с заглавной буквы.";
+        else if (text.toLowerCase().includes("i want coffee")) tip = "💡 Вежливее сказать: «I'd like a coffee, please».";
+
+        box.innerHTML += `<div class="msg user">${text}${tip ? `<span class="grammar-tip">${tip}</span>` : ''}</div>`;
+        input.value = '';
+        state.xp += 10;
+        saveState();
+
+        setTimeout(() => {
+            const replies = [
+                "Got it! Anything else you would like to add?",
+                "That sounds great! How long have you been practicing that?",
+                "Sure thing! Could you give me a bit more detail?",
+                "Awesome! Let's move to the next question."
+            ];
+            const reply = replies[Math.floor(Math.random() * replies.length)];
+            box.innerHTML += `<div class="msg bot">${reply} <button class="speak-btn" style="width:26px;height:26px;font-size:13px;" onclick="speakText('${reply}')">🔊</button></div>`;
+            box.scrollTop = box.scrollHeight;
+            speakText(reply);
+        }, 500);
+    }
+
+    // ================= 6. ДОБАВЛЕНИЕ СВОЕГО СЛОВА =================
+    function addCustomWord() {
+        const en = document.getElementById('new-en').value.trim();
+        const ru = document.getElementById('new-ru').value.trim();
+        const ex = document.getElementById('new-ex').value.trim();
+
+        if (!en || !ru) {
+            tg.showAlert("Заполни слово и перевод!");
+            return;
+        }
+        state.words.push({ en, ru, ex, lvl: "Custom" });
+        state.xp += 20;
+        saveState();
+        haptic('success');
+
+        document.getElementById('new-en').value = '';
+        document.getElementById('new-ru').value = '';
+        document.getElementById('new-ex').value = '';
+        tg.showAlert(`Слово "${en}" добавлено в словарь! (+20 XP)`);
+    }
+
+    // Запуск
+    updateHeader();
+    loadQuiz();
+    loadSprint();
+    resetChat();
+</script>
+</body>
+</html>
