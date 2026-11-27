@@ -9,7 +9,6 @@
         :root {
             --bg: var(--tg-theme-bg-color, #0b1120);
             --card: var(--tg-theme-secondary-bg-color, #151f32);
-            --card-hover: rgba(255, 255, 255, 0.04);
             --text: var(--tg-theme-text-color, #f1f5f9);
             --muted: var(--tg-theme-hint-color, #94a3b8);
             --primary: var(--tg-theme-button-color, #3b82f6);
@@ -54,11 +53,11 @@
         .progress-track { width: 100%; height: 6px; background: rgba(148, 163, 184, 0.15); border-radius: 99px; overflow: hidden; margin-top: 10px; }
         .progress-fill { height: 100%; background: var(--success); border-radius: 99px; transition: width 0.4s ease; }
 
-        /* Список уроков внутри уровня */
+        /* Список модулей внутри уровня */
         .lesson-item {
             background: var(--card); border: 1px solid var(--border); border-radius: 16px;
             padding: 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
-            cursor: pointer;
+            cursor: pointer; gap: 12px;
         }
         .lesson-item.completed { border-left: 4px solid var(--success); }
         .lesson-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
@@ -69,11 +68,11 @@
         }
         .lesson-item.completed .lesson-status { background: rgba(16, 185, 129, 0.18); color: var(--success); }
 
-        /* Экран прохождения урока */
+        /* Экран прохождения модуля */
         .lesson-header-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
         .back-btn {
             background: var(--card); border: 1px solid var(--border); color: var(--text);
-            padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+            padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
         }
         .step-dots { display: flex; gap: 6px; flex: 1; }
         .step-dot { flex: 1; height: 5px; border-radius: 99px; background: rgba(148, 163, 184, 0.2); }
@@ -91,7 +90,7 @@
 
         .word-row {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 12px 0; border-bottom: 1px solid var(--border);
+            padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px;
         }
         .word-row:last-child { border-bottom: none; }
         .word-en { font-size: 16px; font-weight: 700; }
@@ -118,8 +117,8 @@
             background: var(--card); color: var(--text); font-size: 15px; font-weight: 600;
             text-align: left; margin-bottom: 10px; cursor: pointer; transition: 0.15s;
         }
-        .option-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: var(--success); }
-        .option-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--error); color: var(--error); }
+        .option-btn.correct { background: rgba(16, 185, 129, 0.22) !important; border-color: var(--success) !important; color: #34d399 !important; }
+        .option-btn.wrong { background: rgba(239, 68, 68, 0.22) !important; border-color: var(--error) !important; color: #f87171 !important; }
 
         input {
             width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--border);
@@ -127,12 +126,23 @@
         }
         input:focus { border-color: var(--primary); }
 
-        .feedback-banner {
-            padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
-            margin-bottom: 12px; display: none;
+        /* Подробный разбор ответа (Почему правильно / неправильно) */
+        .explanation-box {
+            padding: 14px 16px; border-radius: 14px; font-size: 13.5px; line-height: 1.5;
+            margin-bottom: 14px; display: none; border: 1px solid transparent;
         }
-        .feedback-banner.ok { display: block; background: rgba(16, 185, 129, 0.15); color: var(--success); }
-        .feedback-banner.err { display: block; background: rgba(239, 68, 68, 0.15); color: var(--error); }
+        .explanation-box.ok {
+            display: block; background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.35); color: var(--text);
+        }
+        .explanation-box.err {
+            display: block; background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.35); color: var(--text);
+        }
+        .exp-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; display: block; }
+        .explanation-box.ok .exp-title { color: var(--success); }
+        .explanation-box.err .exp-title { color: var(--error); }
+        .exp-correct-ans { font-weight: 700; color: var(--success); margin-bottom: 4px; display: block; }
 
         /* Экраны */
         .screen { display: none; }
@@ -164,25 +174,25 @@
         <div class="daily-goal">Цель дня: <span id="daily-xp">0</span>/50 XP</div>
     </div>
 
-    <!-- ВКЛАДКА 1: ПРОГРАММА ОБУЧЕНИЯ (УРОВНИ -> УРОКИ -> ЗАНЯТИЕ) -->
+    <!-- ВКЛАДКА 1: ПРОГРАММА ОБУЧЕНИЯ -->
     <div id="tab-learn" class="screen active">
-        <!-- Вид 1: Список уровней CEFR -->
+        <!-- Список уровней CEFR -->
         <div id="view-levels">
             <div class="section-title">Программа обучения</div>
-            <div class="section-subtitle">Выбери свой уровень по международной шкале CEFR</div>
+            <div class="section-subtitle">16 модулей от базового A1 до продвинутого C1</div>
             <div id="levels-container"></div>
         </div>
 
-        <!-- Вид 2: Уроки выбранного уровня -->
+        <!-- Список модулей выбранного уровня -->
         <div id="view-lessons" style="display:none;">
             <div class="lesson-header-bar">
                 <button class="back-btn" onclick="showLevels()">← Уровни</button>
-                <div style="font-weight:800; font-size:17px;" id="current-level-title">A1 — Beginner</div>
+                <div style="font-weight:800; font-size:16px;" id="current-level-title">A1 — Beginner</div>
             </div>
             <div id="lessons-container"></div>
         </div>
 
-        <!-- Вид 3: Прохождение конкретного урока -->
+        <!-- Прохождение конкретного модуля -->
         <div id="view-active-lesson" style="display:none;">
             <div class="lesson-header-bar">
                 <button class="back-btn" onclick="exitLesson()">✕</button>
@@ -192,10 +202,10 @@
         </div>
     </div>
 
-    <!-- ВКЛАДКА 2: УМНЫЙ ТРЕНАЖЕР (СЛОВА И ОШИБКИ) -->
+    <!-- ВКЛАДКА 2: УМНЫЙ ТРЕНАЖЕР -->
     <div id="tab-trainer" class="screen">
         <div class="section-title">Тренировка лексики</div>
-        <div class="section-subtitle">Закрепление изученных слов и работа над ошибками</div>
+        <div class="section-subtitle">Закрепление слов из всех модулей и разбор ошибок</div>
 
         <div class="study-card" id="trainer-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -205,8 +215,8 @@
             <div style="font-size:26px; font-weight:800; margin-bottom:4px;" id="trainer-word">Loading...</div>
             <div style="font-size:13px; color:var(--muted); margin-bottom:16px;" id="trainer-tr">[ˈləʊdɪŋ]</div>
             <div id="trainer-options"></div>
-            <div class="feedback-banner" id="trainer-fb"></div>
-            <button class="btn" id="trainer-next-btn" style="display:none;" onclick="loadTrainerQuestion()">Продолжить</button>
+            <div class="explanation-box" id="trainer-fb"></div>
+            <button class="btn" id="trainer-next-btn" style="display:none;" onclick="loadTrainerQuestion()">Следующее слово →</button>
         </div>
     </div>
 
@@ -217,11 +227,11 @@
 
         <div class="study-card">
             <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-                <span style="font-weight:700;">Пройдено уроков</span>
-                <span style="font-weight:800; color:#60a5fa;" id="stat-lessons">0 / 10</span>
+                <span style="font-weight:700;">Пройдено модулей</span>
+                <span style="font-weight:800; color:#60a5fa;" id="stat-lessons">0 / 16</span>
             </div>
             <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-                <span style="font-weight:700;">Слов в активном запасе</span>
+                <span style="font-weight:700;">Слов в базе курса</span>
                 <span style="font-weight:800; color:var(--success);" id="stat-words">0</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
@@ -251,19 +261,19 @@
     tg.expand();
     tg.ready();
 
-    // ================= СТРУКТУРА КУРСА ПО УРОВНЯМ (CEFR) =================
+    // ================= ПОЛНАЯ ПРОГРАММА КУРСА (16 МОДУЛЕЙ: A1 - C1) =================
     const COURSE_DATA = [
         {
             id: "A1",
             title: "Beginner (Начальный)",
-            desc: "Базовая грамматика, знакомство, повседневные глаголы и простые фразы.",
+            desc: "Фундамент языка: глагол to be, Present Simple, артикли и базовые предлоги.",
             lessons: [
                 {
                     id: "a1_1",
-                    title: "Урок 1. Глагол To Be и знакомство",
-                    subtitle: "Основа построения любых предложений",
-                    theory: "В английском предложении всегда должен быть глагол. Если действия нет (например, «Я студент» или «Она дома»), используется глагол <b>to be</b> в формах <b>am / is / are</b>.",
-                    rule: "I am (Я есть) • He/She/It is (Он/Она есть) • You/We/They are (Ты/Мы/Они есть)",
+                    title: "Модуль 1. Глагол To Be и знакомство",
+                    subtitle: "Как строить предложения без действия (am / is / are)",
+                    theory: "В английском предложении обязан быть глагол. Если действия нет («Я разработчик», «Она занята»), используется глагол <b>to be</b>, который меняется по лицам.",
+                    rule: "I am (Я) • He/She/It is (Он/Она/Оно) • You/We/They are (Ты/Мы/Они)",
                     words: [
                         { en: "To be", tr: "[tuː biː]", ru: "Быть, являться", ex: "I am ready to start." },
                         { en: "Colleague", tr: "[ˈkɒliːɡ]", ru: "Коллега", ex: "He is my new colleague." },
@@ -271,23 +281,24 @@
                         { en: "From", tr: "[frɒm]", ru: "Из, от (происхождение)", ex: "Where are you from?" }
                     ],
                     contextTask: {
-                        sentence: "She ___ a great designer from London.",
+                        sentence: "She ___ a talented designer from London.",
                         options: ["is", "am", "are"],
                         answer: "is",
-                        explain: "С местоимением She (она) всегда используется форма is."
+                        explain: "Местоимение She (она) — 3-е лицо единственного числа, поэтому всегда используется форма «is». «Am» подходит только для «I», а «are» — для множественного числа и «you»."
                     },
                     translateTask: {
                         ru: "Я очень занят сейчас.",
                         en: "I am very busy right now",
-                        hint: "I am very..."
+                        hint: "I am very...",
+                        explain: "В русском мы опускаем слово «есть», но в английском после «I» обязательно ставится глагол-связка «am»."
                     }
                 },
                 {
                     id: "a1_2",
-                    title: "Урок 2. Present Simple: Рутина и привычки",
-                    subtitle: "Как говорить о регулярных действиях",
-                    theory: "Время <b>Present Simple</b> описывает действия, которые происходят регулярно, вообще или по расписанию. Для <b>He / She / It</b> к глаголу добавляется окончание <b>-s</b>.",
-                    rule: "I work every day (Я работаю каждый день) — НО: He works every day (Он работает каждый день).",
+                    title: "Модуль 2. Present Simple: Рутина и факты",
+                    subtitle: "Регулярные действия и окончание -s",
+                    theory: "Время <b>Present Simple</b> описывает привычки, факты и расписание. Главная ловушка: для <b>He / She / It</b> к глаголу добавляется окончание <b>-s</b>.",
+                    rule: "I work (Я работаю) — НО: He works (Он работает). В отрицании: He doesn't work (окончание -s уходит в doesn't).",
                     words: [
                         { en: "Usually", tr: "[ˈjuːʒuəli]", ru: "Обычно", ex: "I usually wake up at 8 AM." },
                         { en: "To prefer", tr: "[prɪˈfɜː]", ru: "Предпочитать", ex: "She prefers tea to coffee." },
@@ -298,12 +309,63 @@
                         sentence: "My brother ___ coffee every morning.",
                         options: ["drinks", "drink", "drinking"],
                         answer: "drinks",
-                        explain: "My brother = He (он), поэтому добавляем окончание -s."
+                        explain: "«My brother» можно заменить на местоимение «He» (он). В Present Simple для He/She/It к глаголу всегда добавляется -s (drinks)."
                     },
                     translateTask: {
-                        ru: "Я понимаю тебя.",
-                        en: "I understand you",
-                        hint: "I under..."
+                        ru: "Он предпочитает чай.",
+                        en: "He prefers tea",
+                        hint: "He prefer...",
+                        explain: "Так как подлежащее «He» (он), к глаголу «prefer» обязательно добавляем окончание -s → «prefers»."
+                    }
+                },
+                {
+                    id: "a1_3",
+                    title: "Модуль 3. Артикли A / An / The",
+                    subtitle: "Когда ставить неопределенный, а когда определенный артикль",
+                    theory: "<b>A / An</b> ставится перед исчисляемым существительным в единственном числе, когда мы говорим о нем впервые (любой один предмет). <b>The</b> — когда предмет конкретный и уже известен собеседнику.",
+                    rule: "a book (перед согласным звуком) • an apple (перед гласным звуком) • the sun (единственный в своем роде).",
+                    words: [
+                        { en: "Application", tr: "[ˌæplɪˈkeɪʃn]", ru: "Приложение / Заявка", ex: "I built an application yesterday." },
+                        { en: "Solution", tr: "[səˈluːʃn]", ru: "Решение (проблемы)", ex: "This is a good solution." },
+                        { en: "Screen", tr: "[skriːn]", ru: "Экран", ex: "Look at the screen." },
+                        { en: "Idea", tr: "[aɪˈdɪə]", ru: "Идея", ex: "That is an awesome idea!" }
+                    ],
+                    contextTask: {
+                        sentence: "I have ___ interesting idea for our project.",
+                        options: ["an", "a", "the"],
+                        answer: "an",
+                        explain: "Слово «interesting» начинается с гласного звука [ɪ], а само слово «idea» упоминается впервые в единственном числе — поэтому нужен артикль «an»."
+                    },
+                    translateTask: {
+                        ru: "Это хорошее решение.",
+                        en: "It is a good solution",
+                        hint: "It is a...",
+                        explain: "«Solution» (решение) — исчисляемое существительное в единственном числе. Перед согласным звуком [g] в слове «good» ставится артикль «a»."
+                    }
+                },
+                {
+                    id: "a1_4",
+                    title: "Модуль 4. Предлоги времени: In / On / At",
+                    subtitle: "Четкая система без зубрежки",
+                    theory: "Предлоги времени работают по принципу пирамиды: от самого крупного отрезка к точному моменту.",
+                    rule: "IN — месяцы, годы, сезоны (in 2026, in May) • ON — дни недели и даты (on Monday) • AT — точное время на часах (at 7 PM, at night).",
+                    words: [
+                        { en: "Schedule", tr: "[ˈʃedjuːl]", ru: "Расписание", ex: "Check your schedule on Monday." },
+                        { en: "Deadline", tr: "[ˈdedlaɪn]", ru: "Крайний срок", ex: "The deadline is on Friday." },
+                        { en: "Midnight", tr: "[ˈmɪdnaɪt]", ru: "Полночь", ex: "We finished coding at midnight." },
+                        { en: "Century", tr: "[ˈsentʃəri]", ru: "Век, столетие", ex: "We live in the 21st century." }
+                    ],
+                    contextTask: {
+                        sentence: "Our online meeting starts ___ 3 PM.",
+                        options: ["at", "on", "in"],
+                        answer: "at",
+                        explain: "Для точного времени на часах (3 PM) всегда используется предлог «at». «On» нужен для дней недели, а «in» — для месяцев и годов."
+                    },
+                    translateTask: {
+                        ru: "Дедлайн в пятницу.",
+                        en: "The deadline is on Friday",
+                        hint: "The deadline is...",
+                        explain: "Перед днями недели (Friday) всегда ставится предлог «on», а не «in»."
                     }
                 }
             ]
@@ -311,54 +373,106 @@
         {
             id: "A2",
             title: "Elementary (Базовый)",
-            desc: "Прошедшее время, планы на будущее, путешествия и общение в городе.",
+            desc: "Прошедшее время, планы на будущее, сравнение предметов и модальные глаголы.",
             lessons: [
                 {
                     id: "a2_1",
-                    title: "Урок 1. Past Simple: События в прошлом",
-                    subtitle: "Правильные и неправильные глаголы",
-                    theory: "Чтобы рассказать о завершенном действии в прошлом (вчера, в прошлом году), к правильным глаголам добавляют <b>-ed</b>, а у неправильных берут 2-ю форму.",
-                    rule: "work → worked (работал) • go → went (ходил) • buy → bought (купил)",
+                    title: "Модуль 5. Past Simple: События в прошлом",
+                    subtitle: "Правильные (-ed) и неправильные глаголы",
+                    theory: "<b>Past Simple</b> используется для фактов, которые полностью завершились в прошлом (вчера, 2 дня назад, в 2020 году).",
+                    rule: "Правильные: finish → finished. Неправильные: go → went, buy → bought, make → made. В вопросах и отрицаниях (did / didn't) глагол возвращается в начальную форму!",
                     words: [
-                        { en: "Yesterday", tr: "[ˈjestədeɪ]", ru: "Вчера", ex: "We finished the project yesterday." },
-                        { en: "Decision", tr: "[dɪˈsɪʒn]", ru: "Решение", ex: "It was a difficult decision." },
+                        { en: "Yesterday", tr: "[ˈjestədeɪ]", ru: "Вчера", ex: "We launched the bot yesterday." },
+                        { en: "Decision", tr: "[dɪˈsɪʒn]", ru: "Решение", ex: "It was a smart decision." },
                         { en: "To arrive", tr: "[əˈraɪv]", ru: "Прибывать, приезжать", ex: "The train arrived on time." },
-                        { en: "Experience", tr: "[ɪkˈspɪəriəns]", ru: "Опыт, впечатление", ex: "It was an amazing experience." }
+                        { en: "Mistake", tr: "[mɪˈsteɪk]", ru: "Ошибка", ex: "I fixed a small mistake." }
                     ],
                     contextTask: {
-                        sentence: "They ___ in Kazakhstan last week.",
+                        sentence: "They ___ in Astana last week.",
                         options: ["arrived", "arrive", "arrives"],
                         answer: "arrived",
-                        explain: "Указатель прошлого времени last week требует прошедшей формы arrived."
+                        explain: "Маркер «last week» (на прошлой неделе) указывает на завершенное прошлое, поэтому правильный глагол «arrive» получает окончание -ed → «arrived»."
                     },
                     translateTask: {
-                        ru: "Это было хорошее решение.",
-                        en: "It was a good decision",
-                        hint: "It was a good..."
+                        ru: "Это было умное решение.",
+                        en: "It was a smart decision",
+                        hint: "It was a...",
+                        explain: "Прошедшая форма глагола to be для единственного числа — «was». Перед исчисляемым «decision» нужен артикль «a»."
                     }
                 },
                 {
                     id: "a2_2",
-                    title: "Урок 2. Планы на будущее (Going to / Will)",
-                    subtitle: "Разница между планом и спонтанным решением",
-                    theory: "Конструкция <b>to be going to</b> используется, когда вы запланировали что-то заранее. <b>Will</b> — когда решение принято прямо в момент речи.",
-                    rule: "I am going to learn Python (Я собираюсь учить Python — это план).",
+                    title: "Модуль 6. Планы на будущее (Going to / Will)",
+                    subtitle: "Разница между заранее обдуманным планом и спонтанностью",
+                    theory: "Конструкция <b>to be going to</b> («собираться что-то сделать») используется для планов и намерений. <b>Will</b> — для спонтанных решений в момент разговора и обещаний.",
+                    rule: "I am going to build a site (Я собираюсь сделать сайт — это план). I will help you! (Я помогу тебе! — спонтанно).",
                     words: [
-                        { en: "To improve", tr: "[ɪmˈpruːv]", ru: "Улучшать", ex: "I am going to improve my English." },
+                        { en: "To improve", tr: "[ɪmˈpruːv]", ru: "Улучшать", ex: "I am going to improve my skills." },
                         { en: "Goal", tr: "[ɡəʊl]", ru: "Цель", ex: "Our main goal is quality." },
-                        { en: "Soon", tr: "[suːn]", ru: "Скоро", ex: "See you soon!" },
+                        { en: "To launch", tr: "[lɔːntʃ]", ru: "Запускать (проект)", ex: "We will launch it tomorrow." },
                         { en: "Opportunity", tr: "[ˌɒpəˈtjuːnəti]", ru: "Возможность", ex: "Don't miss this opportunity." }
                     ],
                     contextTask: {
-                        sentence: "We are ___ to launch a new website next month.",
+                        sentence: "We are ___ to launch a new app next month.",
                         options: ["going", "go", "went"],
                         answer: "going",
-                        explain: "Устойчивая конструкция планов на будущее: are going to + глагол."
+                        explain: "Для выражения запланированного действия используется устойчивая конструкция «am/is/are + going to + глагол»."
                     },
                     translateTask: {
-                        ru: "Я собираюсь улучшить свой английский.",
-                        en: "I am going to improve my English",
-                        hint: "I am going to..."
+                        ru: "Я собираюсь улучшить свои навыки.",
+                        en: "I am going to improve my skills",
+                        hint: "I am going to...",
+                        explain: "Конструкция «I am going to» переводится как «Я собираюсь», после нее идет начальная форма глагола «improve»."
+                    }
+                },
+                {
+                    id: "a2_3",
+                    title: "Модуль 7. Степени сравнения прилагательных",
+                    subtitle: "Быстрее, лучше, самый эффективный",
+                    theory: "Короткие прилагательные (1-2 слога) меняются с помощью суффиксов <b>-er</b> (сравнение) и <b>the -est</b> (превосходная степень). Длинные слова используют <b>more</b> и <b>the most</b>.",
+                    rule: "fast → faster → the fastest • useful → more useful → the most useful • Исключения: good → better → the best.",
+                    words: [
+                        { en: "Efficient", tr: "[ɪˈfɪʃnt]", ru: "Эффективный", ex: "This algorithm is more efficient." },
+                        { en: "Convenient", tr: "[kənˈviːniənt]", ru: "Удобный", ex: "Telegram bots are very convenient." },
+                        { en: "Complex", tr: "[ˈkɒmpleks]", ru: "Сложный, комплексный", ex: "It is a complex system." },
+                        { en: "Reliable", tr: "[rɪˈlaɪəbl]", ru: "Надежный", ex: "This server is more reliable." }
+                    ],
+                    contextTask: {
+                        sentence: "Python is much ___ for beginners than C++.",
+                        options: ["easier", "more easy", "easiest"],
+                        answer: "easier",
+                        explain: "«Easy» — короткое прилагательное (оканчивается на -y), поэтому сравнительная степень образуется через суффикс -ier («easier»), а не через «more»."
+                    },
+                    translateTask: {
+                        ru: "Этот бот более удобный.",
+                        en: "This bot is more convenient",
+                        hint: "This bot is more...",
+                        explain: "«Convenient» — длинное прилагательное (4 слога), поэтому сравнительная степень строится с помощью слова «more»."
+                    }
+                },
+                {
+                    id: "a2_4",
+                    title: "Модуль 8. Модальные глаголы: Can / Must / Should",
+                    subtitle: "Способности, обязанности и советы",
+                    theory: "После модальных глаголов (<b>can, must, should</b>) никогда не ставится частица <b>to</b> и не добавляется окончание <b>-s</b>.",
+                    rule: "Can — мочь/уметь • Must — обязан/должен (строго) • Should — следует (дружеский совет).",
+                    words: [
+                        { en: "To protect", tr: "[prəˈtekt]", ru: "Защищать", ex: "You should protect your password." },
+                        { en: "Security", tr: "[sɪˈkjʊərəti]", ru: "Безопасность", ex: "Security is our top priority." },
+                        { en: "Advice", tr: "[ədˈvaɪs]", ru: "Совет (неисчисляемое)", ex: "Let me give you some advice." },
+                        { en: "To solve", tr: "[sɒlv]", ru: "Решать (задачу)", ex: "We can solve this issue together." }
+                    ],
+                    contextTask: {
+                        sentence: "You ___ back up your database regularly.",
+                        options: ["should", "should to", "shoulds"],
+                        answer: "should",
+                        explain: "После модального глагола «should» (следует) частица «to» никогда не ставится, а сам глагол не имеет окончаний."
+                    },
+                    translateTask: {
+                        ru: "Мы можем решить эту проблему.",
+                        en: "We can solve this problem",
+                        hint: "We can solve...",
+                        explain: "После модального глагола «can» сразу идет смысловой глагол «solve» без частицы «to»."
                     }
                 }
             ]
@@ -366,37 +480,38 @@
         {
             id: "B1",
             title: "Intermediate (Средний)",
-            desc: "Present Perfect, фразовые глаголы, выражение мнения и рабочая переписка.",
+            desc: "Present Perfect, условные предложения (First Conditional) и пассивный залог.",
             lessons: [
                 {
                     id: "b1_1",
-                    title: "Урок 1. Present Perfect: Результат к настоящему",
-                    subtitle: "Связь прошлого с настоящим (have/has + V3)",
-                    theory: "<b>Present Perfect</b> используется, когда неважно, КОГДА произошло действие — важен его <b>результат сейчас</b>. Часто идет со словами <i>already</i> (уже), <i>yet</i> (еще не), <i>just</i> (только что).",
-                    rule: "I have already finished the task (Я уже закончил задачу — вот результат).",
+                    title: "Модуль 9. Present Perfect: Результат сейчас",
+                    subtitle: "Связь прошлого с настоящим (have / has + V3)",
+                    theory: "<b>Present Perfect</b> используется, когда неважно, КОГДА произошло действие — важен его <b>результат к текущему моменту</b>. Если указано точное время в прошлом (yesterday), нужен Past Simple!",
+                    rule: "I have already deployed the bot (Я уже задеплоил бота — он работает сейчас). Маркеры: already, yet, just, ever, never.",
                     words: [
                         { en: "To accomplish", tr: "[əˈkʌmplɪʃ]", ru: "Достигать, выполнять", ex: "We have accomplished all our goals." },
                         { en: "To figure out", tr: "[ˈfɪɡər aʊt]", ru: "Разобраться, понять", ex: "I finally figured out how it works." },
-                        { en: "Reliable", tr: "[rɪˈlaɪəbl]", ru: "Надежный", ex: "This server is very reliable." },
-                        { en: "To postpone", tr: "[pəˈspəʊn]", ru: "Откладывать, переносить", ex: "They postponed the meeting." }
+                        { en: "Recently", tr: "[ˈriːsntli]", ru: "Недавно", ex: "Have you seen any good movies recently?" },
+                        { en: "To postpone", tr: "[pəˈspəʊn]", ru: "Откладывать, переносить", ex: "They have postponed the release." }
                     ],
                     contextTask: {
                         sentence: "I have already ___ out how to fix this bug.",
                         options: ["figured", "figure", "figuring"],
                         answer: "figured",
-                        explain: "После have требуется 3-я форма глагола (figured)."
+                        explain: "Формула Present Perfect: have/has + 3-я форма глагола (для правильных глаголов это окончание -ed → «figured»)."
                     },
                     translateTask: {
-                        ru: "Мы отложили встречу.",
-                        en: "We postponed the meeting",
-                        hint: "We post..."
+                        ru: "Мы уже достигли нашей цели.",
+                        en: "We have already accomplished our goal",
+                        hint: "We have already...",
+                        explain: "Слово «already» (уже) ставится между вспомогательным глаголом «have» и 3-й формой глагола «accomplished»."
                     }
                 },
                 {
                     id: "b1_2",
-                    title: "Урок 2. Условные предложения (First Conditional)",
-                    subtitle: "Реальные условия в будущем",
-                    theory: "В предложениях с <b>If (если)</b> после самого слова <i>if</i> будущее время <b>will НЕ ставится</b> — используется Present Simple, а <i>will</i> ставится во второй части.",
+                    title: "Модуль 10. First Conditional: Реальные условия",
+                    subtitle: "Что произойдет, если выполнится условие",
+                    theory: "В условных предложениях 1-го типа (реальное будущее) после слова <b>If (если)</b> будущее время <b>will НЕ ставится</b> — используется Present Simple, а <i>will</i> уходит во вторую часть.",
                     rule: "If you practice every day, you will speak fluently (Если будешь практиковаться, заговоришь свободно).",
                     words: [
                         { en: "Effort", tr: "[ˈefət]", ru: "Усилие", ex: "Success requires consistent effort." },
@@ -408,12 +523,38 @@
                         sentence: "If you ___ more effort, you will get great results.",
                         options: ["put", "will put", "putting"],
                         answer: "put",
-                        explain: "В части с If используем Present Simple (put), без will."
+                        explain: "Главное правило First Conditional: в части с «If» будущее время «will» запрещено — используем Present Simple («put»)."
                     },
                     translateTask: {
                         ru: "Я полагаю, ты прав.",
                         en: "I assume you are right",
-                        hint: "I assume..."
+                        hint: "I assume...",
+                        explain: "«Assume» — полагать/допускать без 100% доказательств. Во второй части не забываем глагол-связку «are»."
+                    }
+                },
+                {
+                    id: "b1_3",
+                    title: "Модуль 11. Пассивный залог (Passive Voice)",
+                    subtitle: "Когда действие важнее того, кто его совершил",
+                    theory: "Пассивный залог строится по формуле <b>to be (в нужном времени) + 3-я форма глагола (V3)</b>. Используется, когда объект сам над собой действие не совершает (сайт создан, ошибка исправлена).",
+                    rule: "The website was created in 2026 (Сайт был создан в 2026 году). Data is stored safely (Данные хранятся безопасно).",
+                    words: [
+                        { en: "To develop", tr: "[dɪˈveləp]", ru: "Разрабатывать, развивать", ex: "The app was developed in Python." },
+                        { en: "Feature", tr: "[ˈfiːtʃə]", ru: "Функция, особенность", ex: "A new feature was added yesterday." },
+                        { en: "To maintain", tr: "[meɪnˈteɪn]", ru: "Поддерживать, обслуживать", ex: "The server is maintained 24/7." },
+                        { en: "Available", tr: "[əˈveɪləbl]", ru: "Доступный", ex: "The update is now available." }
+                    ],
+                    contextTask: {
+                        sentence: "This Telegram bot ___ written in Python last month.",
+                        options: ["was", "is", "were"],
+                        answer: "was",
+                        explain: "Бот написан (кем-то) в прошлом месяце (last month) — это Past Simple Passive. Для единственного числа («bot») нужна форма «was»."
+                    },
+                    translateTask: {
+                        ru: "Новая функция была добавлена вчера.",
+                        en: "A new feature was added yesterday",
+                        hint: "A new feature was...",
+                        explain: "Пассивный залог в прошедшем времени: «was» + 3-я форма глагола («added»)."
                     }
                 }
             ]
@@ -421,30 +562,81 @@
         {
             id: "B2",
             title: "Upper-Intermediate (Выше среднего)",
-            desc: "Продвинутая лексика, идиомы, сложные конструкции и беглая речь.",
+            desc: "Нереальные условия (Second/Third Conditionals), точная лексика и фразовые глаголы.",
             lessons: [
                 {
                     id: "b2_1",
-                    title: "Урок 1. Точная лексика вместо базовых слов",
-                    subtitle: "Как звучать как носитель, а не как учебник",
-                    theory: "На уровне B2 важно заменять простые конструкции (<i>very good, very tired, inevitable</i>) на более точные и выразительные прилагательные.",
-                    rule: "Very good → Flawless / Outstanding • Unavoidable → Inevitable",
+                    title: "Модуль 12. Second Conditional: Гипотетические ситуации",
+                    subtitle: "«Если бы у меня сейчас было...» (If + Past, would + V1)",
+                    theory: "<b>Second Conditional</b> описывает воображаемые или маловероятные ситуации в настоящем/будущем. После <i>If</i> ставится Past Simple, а во второй части — <b>would + глагол</b>.",
+                    rule: "If I had more free time, I would learn Japanese (Если бы у меня было больше времени сейчас, я бы учил японский).",
                     words: [
-                        { en: "Resilient", tr: "[rɪˈzɪliənt]", ru: "Стойкий, гибкий к стрессу", ex: "Resilient people adapt quickly to change." },
+                        { en: "Resilient", tr: "[rɪˈzɪliənt]", ru: "Стойкий, гибкий к стрессу", ex: "Resilient teams adapt quickly." },
                         { en: "Inevitable", tr: "[ɪnˈevɪtəbl]", ru: "Неизбежный", ex: "Technological progress is inevitable." },
                         { en: "Subtle", tr: "[ˈsʌtl]", ru: "Тонкий, едва уловимый", ex: "There is a subtle difference in meaning." },
-                        { en: "Flawless", tr: "[ˈflɔːləs]", ru: "Безупречный", ex: "The execution of the app is flawless." }
+                        { en: "Flawless", tr: "[ˈflɔːləs]", ru: "Безупречный", ex: "The execution of the design is flawless." }
                     ],
                     contextTask: {
-                        sentence: "Change is ___, so we must learn to adapt.",
-                        options: ["inevitable", "subtle", "exhausted"],
-                        answer: "inevitable",
-                        explain: "По смыслу подходит inevitable (неизбежны)."
+                        sentence: "If I ___ you, I would accept that job offer.",
+                        options: ["were", "am", "will be"],
+                        answer: "were",
+                        explain: "В условных предложениях 2-го типа (воображаемая ситуация «на твоем месте») глагол to be для всех лиц традиционно ставится в форму «were»."
                     },
                     translateTask: {
                         ru: "Перемены неизбежны.",
                         en: "Change is inevitable",
-                        hint: "Change is..."
+                        hint: "Change is...",
+                        explain: "Слово «change» в значении «перемены вообще» используется как неисчисляемое существительное в единственном числе, поэтому ставим «is»."
+                    }
+                },
+                {
+                    id: "b2_2",
+                    title: "Модуль 13. Фразовые глаголы в IT и работе",
+                    subtitle: "Как понимать живую речь носителей",
+                    theory: "Фразовый глагол меняет свое значение в зависимости от предлога. В рабочей среде носители почти всегда используют их вместо длинных латинских слов.",
+                    rule: "look into (изучить/расследовать) • come up with (придумать идею) • carry out (выполнить/провести).",
+                    words: [
+                        { en: "To come up with", tr: "[kʌm ʌp wɪð]", ru: "Придумать (идею, план)", ex: "She came up with a brilliant idea." },
+                        { en: "To look into", tr: "[lʊk ˈɪntuː]", ru: "Разобраться, изучить вопрос", ex: "We will look into this bug today." },
+                        { en: "To carry out", tr: "[ˈkæri aʊt]", ru: "Выполнить, провести (тест/план)", ex: "They carried out a security audit." },
+                        { en: "To turn down", tr: "[tɜːn daʊn]", ru: "Отклонить (предложение)", ex: "He turned down the offer." }
+                    ],
+                    contextTask: {
+                        sentence: "We need to ___ a better way to attract users.",
+                        options: ["come up with", "turn down", "carry out"],
+                        answer: "come up with",
+                        explain: "По контексту нужно «придумать» лучший способ — это фразовый глагол «come up with». «Turn down» значит отклонить, а «carry out» — провести/выполнить."
+                    },
+                    translateTask: {
+                        ru: "Он отклонил предложение.",
+                        en: "He turned down the offer",
+                        hint: "He turned...",
+                        explain: "Фразовый глагол «turn down» означает «отклонить / отказать» (в прошедшем времени — «turned down»)."
+                    }
+                },
+                {
+                    id: "b2_3",
+                    title: "Модуль 14. Modals of Deduction: Степень уверенности",
+                    subtitle: "Must be / Might be / Can't be",
+                    theory: "Модальные глаголы помогают выразить, насколько вы уверены в факте на основе логики.",
+                    rule: "must be (наверняка / должно быть, 95%) • might / could be (возможно, 50%) • can't be (не может быть, 0%).",
+                    words: [
+                        { en: "Obvious", tr: "[ˈɒbviəs]", ru: "Очевидный", ex: "The answer is quite obvious." },
+                        { en: "Ambiguous", tr: "[æmˈbɪɡjuəs]", ru: "Двусмысленный, неясный", ex: "The instructions were ambiguous." },
+                        { en: "Plausible", tr: "[ˈplɔːzəbl]", ru: "Правдоподобный", ex: "That sounds like a plausible theory." },
+                        { en: "Contradiction", tr: "[ˌkɒntrəˈdɪkʃn]", ru: "Противоречие", ex: "There is a clear contradiction here." }
+                    ],
+                    contextTask: {
+                        sentence: "He has been coding for 14 hours straight; he ___ be exhausted.",
+                        options: ["must", "can't", "shouldn't"],
+                        answer: "must",
+                        explain: "Логический вывод с высокой уверенностью («он наверняка выжат после 14 часов кода») передается через «must be»."
+                    },
+                    translateTask: {
+                        ru: "Ответ довольно очевиден.",
+                        en: "The answer is quite obvious",
+                        hint: "The answer is...",
+                        explain: "«Quite» усиливает прилагательное в значении «довольно / вполне». Не забываем глагол-связку «is»."
                     }
                 }
             ]
@@ -452,30 +644,56 @@
         {
             id: "C1",
             title: "Advanced (Продвинутый)",
-            desc: "Нюансы смысла, академическая и бизнес-лексика, сложные обороты.",
+            desc: "Эмфатическая инверсия, академическая лексика и нюансы делового стиля.",
             lessons: [
                 {
                     id: "c1_1",
-                    title: "Урок 1. Инверсия и эмфатические конструкции",
-                    subtitle: "Усиление смысла в речи и письме",
-                    theory: "На уровне C1 для эмоционального выделения используется <b>инверсия</b> — обратный порядок слов после отрицательных наречий (<i>Rarely, Never, Not only</i>).",
+                    title: "Модуль 15. Инверсия для усиления речи",
+                    subtitle: "Обратный порядок слов после отрицательных наречий",
+                    theory: "На уровне C1 для придания речи весомости отрицательное наречие (<b>Not only, Rarely, Never, Seldom</b>) выносится в начало, а после него идет порядок слов как в вопросе.",
                     rule: "Not only is it fast, but it is also secure (Он не только быстрый, но и безопасный).",
                     words: [
-                        { en: "Ubiquitous", tr: "[juːˈbɪkwɪtəs]", ru: "Вездесущий, повсеместный", ex: "Smartphones have become ubiquitous." },
-                        { en: "To scrutinize", tr: "[ˈskruːtɪnaɪz]", ru: "Тщательно изучать, проверять", ex: "Investors scrutinized the financial report." },
-                        { en: "Mitigate", tr: "[ˈmɪtɪɡeɪt]", ru: "Смягчать, снижать (риски)", ex: "We need to mitigate potential risks." },
+                        { en: "Ubiquitous", tr: "[juːˈbɪkwɪtəs]", ru: "Вездесущий, повсеместный", ex: "AI tools have become ubiquitous." },
+                        { en: "To scrutinize", tr: "[ˈskruːtɪnaɪz]", ru: "Тщательно изучать, проверять", ex: "Auditors scrutinized every transaction." },
+                        { en: "Mitigate", tr: "[ˈmɪtɪɡeɪt]", ru: "Смягчать, снижать (риски)", ex: "We must mitigate potential risks." },
                         { en: "Serendipity", tr: "[ˌserənˈdɪpəti]", ru: "Счастливая случайность", ex: "Finding this solution was pure serendipity." }
                     ],
                     contextTask: {
-                        sentence: "We must take steps to ___ the risks of data loss.",
-                        options: ["mitigate", "scrutinize", "postpone"],
-                        answer: "mitigate",
-                        explain: "Устойчивое бизнес-выражение: mitigate risks (снизить риски)."
+                        sentence: "Not only ___ fast, but it is also extremely reliable.",
+                        options: ["is the system", "the system is", "system is"],
+                        answer: "is the system",
+                        explain: "После «Not only» в начале предложения требуется инверсия (порядок слов как в вопросе): сначала глагол «is», затем подлежащее «the system»."
                     },
                     translateTask: {
                         ru: "Нам нужно снизить риски.",
                         en: "We need to mitigate risks",
-                        hint: "We need to mit..."
+                        hint: "We need to mit...",
+                        explain: "Устойчивая профессиональная коллокация уровня C1: «mitigate risks» (минимизировать / снизить риски)."
+                    }
+                },
+                {
+                    id: "c1_2",
+                    title: "Модуль 16. Продвинутые глаголы-заменители",
+                    subtitle: "Точность формулировок вместо общих слов",
+                    theory: "Вместо простых глаголов вроде <i>make worse, make better, show</i> на уровне C1 используют точные глаголы, которые сразу передают оттенок смысла.",
+                    rule: "make worse → exacerbate • make easier → facilitate • speed up → expedite.",
+                    words: [
+                        { en: "To facilitate", tr: "[fəˈsɪlɪteɪt]", ru: "Облегчать, способствовать", ex: "Automation facilitates daily workflows." },
+                        { en: "To exacerbate", tr: "[ɪɡˈzæsəbeɪt]", ru: "Усугублять, обострять", ex: "Ignoring bugs will exacerbate the issue." },
+                        { en: "To expedite", tr: "[ˈekspədaɪt]", ru: "Ускорять (процесс)", ex: "We hired more devs to expedite delivery." },
+                        { en: "Pragmatic", tr: "[præɡˈmætɪk]", ru: "Прагматичный, практичный", ex: "Let's take a pragmatic approach." }
+                    ],
+                    contextTask: {
+                        sentence: "Delaying the update will only ___ the security problem.",
+                        options: ["exacerbate", "facilitate", "mitigate"],
+                        answer: "exacerbate",
+                        explain: "Задержка обновления только «усугубит» проблему — это «exacerbate». «Facilitate» (облегчить) и «mitigate» (смягчить) имеют противоположный смысл."
+                    },
+                    translateTask: {
+                        ru: "Автоматизация облегчает работу.",
+                        en: "Automation facilitates work",
+                        hint: "Automation fac...",
+                        explain: "«Automation» — единственное число (it), поэтому в Present Simple к глаголу «facilitate» добавляется -s → «facilitates»."
                     }
                 }
             ]
@@ -483,7 +701,7 @@
     ];
 
     // ================= СОСТОЯНИЕ ПОЛЬЗОВАТЕЛЯ =================
-    let state = JSON.parse(localStorage.getItem('linguapro_v3')) || {
+    let state = JSON.parse(localStorage.getItem('linguapro_v4')) || {
         xp: 0,
         dailyXp: 0,
         streak: 1,
@@ -502,7 +720,7 @@
     }
 
     function saveState() {
-        localStorage.setItem('linguapro_v3', JSON.stringify(state));
+        localStorage.setItem('linguapro_v4', JSON.stringify(state));
         updateTopBar();
     }
 
@@ -547,10 +765,10 @@
         if (tab === 'profile') renderProfile();
     }
 
-    // ================= ЭКРАН 1: УРОВНИ И УРОКИ =================
+    // ================= ЭКРАН 1: УРОВНИ И МОДУЛИ =================
     let currentLevelObj = null;
     let currentLessonObj = null;
-    let currentStage = 0; // 0: Теория+Слова, 1: Аудирование, 2: Контекст, 3: Перевод
+    let currentStage = 0;
 
     function renderLevels() {
         const container = document.getElementById('levels-container');
@@ -625,7 +843,6 @@
     }
 
     function renderLessonStage() {
-        // Отрисовка прогресса этапов (4 шага)
         const bar = document.getElementById('lesson-steps-bar');
         bar.innerHTML = '';
         for (let i = 0; i < 4; i++) {
@@ -637,7 +854,7 @@
         const box = document.getElementById('lesson-stage-content');
         const l = currentLessonObj;
 
-        // ЭТАП 0: ТЕОРИЯ И СЛОВАРЬ УРОКА
+        // ЭТАП 0: ТЕОРИЯ И СЛОВАРЬ МОДУЛЯ
         if (currentStage === 0) {
             let wordsHtml = l.words.map(w => `
                 <div class="word-row">
@@ -651,22 +868,22 @@
 
             box.innerHTML = `
                 <div class="study-card">
-                    <span class="step-tag">Этап 1 из 4 • Теория</span>
+                    <span class="step-tag">Этап 1 из 4 • Теория и правило</span>
                     <h3 style="margin-bottom:8px;">${l.title}</h3>
                     <div class="theory-box">${l.theory}</div>
                     <div class="theory-rule">${l.rule}</div>
                 </div>
                 <div class="study-card">
-                    <span class="step-tag">Лексика урока (нажми 🔊)</span>
+                    <span class="step-tag">Лексика модуля (нажми 🔊)</span>
                     ${wordsHtml}
                 </div>
                 <button class="btn" onclick="nextStage()">Перейти к практике →</button>
             `;
         }
 
-        // ЭТАП 1: АУДИРОВАНИЕ (ВОСПРИЯТИЕ НА СЛУХ)
+        // ЭТАП 1: АУДИРОВАНИЕ С РАЗБОРОМ ОШИБКИ
         else if (currentStage === 1) {
-            const targetWord = l.words[0];
+            const targetWord = l.words[Math.floor(Math.random() * l.words.length)];
             const options = [...l.words].sort(() => 0.5 - Math.random());
             setTimeout(() => speak(targetWord.en), 300);
 
@@ -677,7 +894,7 @@
                     <button class="audio-btn audio-btn-large" onclick="speak('${targetWord.en.replace(/'/g, "\\'")}')">🔊</button>
                 </div>
                 <div id="stage1-opts"></div>
-                <div class="feedback-banner" id="stage1-fb"></div>
+                <div class="explanation-box" id="stage1-fb"></div>
                 <button class="btn" id="stage1-next" style="display:none;" onclick="nextStage()">Далее →</button>
             `;
 
@@ -687,17 +904,23 @@
                 btn.className = 'option-btn';
                 btn.innerText = opt.ru;
                 btn.onclick = () => {
-                    optsDiv.querySelectorAll('button').forEach(b => b.disabled = true);
+                    optsDiv.querySelectorAll('button').forEach(b => {
+                        b.disabled = true;
+                        if (b.innerText === targetWord.ru) b.classList.add('correct');
+                    });
                     const fb = document.getElementById('stage1-fb');
                     if (opt.en === targetWord.en) {
-                        btn.classList.add('correct');
-                        fb.className = 'feedback-banner ok';
-                        fb.innerText = `Верно! Прозвучало слово «${targetWord.en}».`;
+                        fb.className = 'explanation-box ok';
+                        fb.innerHTML = `<span class="exp-title">✅ Верно!</span>Прозвучало слово <b>${targetWord.en}</b> ${targetWord.tr} — «${targetWord.ru}».<br><i>Пример: ${targetWord.ex}</i>`;
                         haptic('success');
                     } else {
                         btn.classList.add('wrong');
-                        fb.className = 'feedback-banner err';
-                        fb.innerText = `Ошибка. Это было «${targetWord.en}» — ${targetWord.ru}.`;
+                        fb.className = 'explanation-box err';
+                        fb.innerHTML = `
+                            <span class="exp-title">❌ Неверно</span>
+                            <span class="exp-correct-ans">Правильный ответ: ${targetWord.ru} (${targetWord.en})</span>
+                            <b>Почему:</b> Диктор произнес <b>${targetWord.en}</b> ${targetWord.tr}, что переводится как «${targetWord.ru}». Выбранный тобой вариант «${opt.ru}» соответствует слову <b>${opt.en}</b>.
+                        `;
                         haptic('error');
                     }
                     document.getElementById('stage1-next').style.display = 'block';
@@ -706,7 +929,7 @@
             });
         }
 
-        // ЭТАП 2: КОНТЕКСТ И ГРАММАТИКА
+        // ЭТАП 2: КОНТЕКСТ И ГРАММАТИКА С ПОДРОБНЫМ ОБЪЯСНЕНИЕМ
         else if (currentStage === 2) {
             const task = l.contextTask;
             const shuffled = [...task.options].sort(() => 0.5 - Math.random());
@@ -718,7 +941,7 @@
                     <div style="font-size:19px; font-weight:700; line-height:1.4;">${task.sentence}</div>
                 </div>
                 <div id="stage2-opts"></div>
-                <div class="feedback-banner" id="stage2-fb"></div>
+                <div class="explanation-box" id="stage2-fb"></div>
                 <button class="btn" id="stage2-next" style="display:none;" onclick="nextStage()">Далее →</button>
             `;
 
@@ -728,27 +951,35 @@
                 btn.className = 'option-btn';
                 btn.innerText = opt;
                 btn.onclick = () => {
-                    optsDiv.querySelectorAll('button').forEach(b => b.disabled = true);
+                    optsDiv.querySelectorAll('button').forEach(b => {
+                        b.disabled = true;
+                        if (b.innerText === task.answer) b.classList.add('correct');
+                    });
                     const fb = document.getElementById('stage2-fb');
+                    const fullCorrectSentence = task.sentence.replace('___', task.answer);
+
                     if (opt === task.answer) {
-                        btn.classList.add('correct');
-                        fb.className = 'feedback-banner ok';
-                        fb.innerText = `Отлично! ${task.explain}`;
-                        speak(task.sentence.replace('___', task.answer));
+                        fb.className = 'explanation-box ok';
+                        fb.innerHTML = `<span class="exp-title">✅ Отлично!</span><b>Почему так:</b> ${task.explain}`;
                         haptic('success');
                     } else {
-                        btn.classList.add('wrong');
-                        fb.className = 'feedback-banner err';
-                        fb.innerText = `Неверно. Правильно: «${task.answer}». ${task.explain}`;
+                        btn.className = 'option-btn wrong';
+                        fb.className = 'explanation-box err';
+                        fb.innerHTML = `
+                            <span class="exp-title">❌ Ошибка в грамматике</span>
+                            <span class="exp-correct-ans">Правильный вариант: ${task.answer} («${fullCorrectSentence}»)</span>
+                            <b>Почему так:</b> ${task.explain}
+                        `;
                         haptic('error');
                     }
+                    speak(fullCorrectSentence);
                     document.getElementById('stage2-next').style.display = 'block';
                 };
                 optsDiv.appendChild(btn);
             });
         }
 
-        // ЭТАП 3: ПИСЬМЕННЫЙ ПЕРЕВОД С РУССКОГО
+        // ЭТАП 3: ПИСЬМЕННЫЙ ПЕРЕВОД С РАЗБОРОМ
         else if (currentStage === 3) {
             const tr = l.translateTask;
             box.innerHTML = `
@@ -756,11 +987,11 @@
                     <span class="step-tag">Этап 4 из 4 • Финальная проверка</span>
                     <p style="font-size:13px; color:var(--muted); margin-bottom:6px;">Переведи фразу на английский:</p>
                     <div style="font-size:19px; font-weight:800; margin-bottom:8px;">«${tr.ru}»</div>
-                    <div style="font-size:12px; color:#60a5fa;">Начало: ${tr.hint}</div>
+                    <div style="font-size:12px; color:#60a5fa;">Подсказка начала: ${tr.hint}</div>
                 </div>
                 <input type="text" id="stage3-input" placeholder="Введи перевод на английском..." autocomplete="off">
-                <div class="feedback-banner" id="stage3-fb"></div>
-                <button class="btn" id="stage3-check" onclick="checkStage3()">Проверить и завершить урок</button>
+                <div class="explanation-box" id="stage3-fb"></div>
+                <button class="btn" id="stage3-check" onclick="checkStage3()">Проверить и завершить модуль</button>
             `;
         }
     }
@@ -771,14 +1002,17 @@
     }
 
     function checkStage3() {
-        const input = document.getElementById('stage3-input').value.trim().replace(/[.!?]/g, '').toLowerCase();
-        const target = currentLessonObj.translateTask.en.trim().replace(/[.!?]/g, '').toLowerCase();
+        const inputEl = document.getElementById('stage3-input');
+        const userRaw = inputEl.value.trim();
+        const input = userRaw.replace(/[.!?]/g, '').toLowerCase();
+        const tr = currentLessonObj.translateTask;
+        const target = tr.en.trim().replace(/[.!?]/g, '').toLowerCase();
         const fb = document.getElementById('stage3-fb');
 
         if (input === target) {
-            fb.className = 'feedback-banner ok';
-            fb.innerText = `🎉 Урок пройден! +50 XP начислено.`;
-            speak(currentLessonObj.translateTask.en);
+            fb.className = 'explanation-box ok';
+            fb.innerHTML = `<span class="exp-title">🎉 Модуль пройден! +50 XP</span><b>Разбор:</b> ${tr.explain}`;
+            speak(tr.en);
             haptic('success');
 
             if (!state.completedLessons.includes(currentLessonObj.id)) {
@@ -787,21 +1021,26 @@
             addXp(50);
 
             const btn = document.getElementById('stage3-check');
-            btn.innerText = "Вернуться к списку уроков";
+            btn.innerText = "Вернуться к списку модулей";
             btn.onclick = () => openLevel(currentLevelObj);
         } else {
-            fb.className = 'feedback-banner err';
-            fb.innerText = `Почти! Правильный вариант: «${currentLessonObj.translateTask.en}»`;
+            fb.className = 'explanation-box err';
+            fb.innerHTML = `
+                <span class="exp-title">❌ Есть неточность</span>
+                <span class="exp-correct-ans">Правильный перевод: ${tr.en}</span>
+                <b>Почему так:</b> ${tr.explain}<br><i>Исправь текст в поле выше и нажми кнопку еще раз, чтобы завершить модуль.</i>
+            `;
+            speak(tr.en);
             haptic('error');
         }
     }
 
-    // ================= ЭКРАН 2: ТРЕНАЖЕР СЛОВ =================
+    // ================= ЭКРАН 2: ТРЕНАЖЕР СЛОВ С РАЗБОРОМ =================
     function getAllWords() {
         let all = [...state.customWords];
         COURSE_DATA.forEach(lvl => {
             lvl.lessons.forEach(les => {
-                les.words.forEach(w => all.push({ ...w, lvl: lvl.id }));
+                les.words.forEach(w => all.push({ ...w, lvl: lvl.id, module: les.title }));
             });
         });
         return all;
@@ -813,11 +1052,10 @@
     function loadTrainerQuestion() {
         document.getElementById('trainer-next-btn').style.display = 'none';
         const fb = document.getElementById('trainer-fb');
-        fb.className = 'feedback-banner';
+        fb.className = 'explanation-box';
         fb.style.display = 'none';
 
         const all = getAllWords();
-        // Приоритет отдаем словам из списка ошибок (70% шанс)
         if (state.mistakes.length > 0 && Math.random() < 0.7) {
             trainerTarget = state.mistakes[Math.floor(Math.random() * state.mistakes.length)];
             document.getElementById('trainer-tag').innerText = "🧠 Работа над ошибками";
@@ -839,18 +1077,29 @@
             btn.className = 'option-btn';
             btn.innerText = opt.ru;
             btn.onclick = () => {
-                box.querySelectorAll('button').forEach(b => b.disabled = true);
+                box.querySelectorAll('button').forEach(b => {
+                    b.disabled = true;
+                    if (b.innerText === trainerTarget.ru) b.classList.add('correct');
+                });
+
                 if (opt.en === trainerTarget.en) {
-                    btn.classList.add('correct');
-                    fb.className = 'feedback-banner ok';
-                    fb.innerText = `Верно! (+10 XP) ${trainerTarget.ex ? '• ' + trainerTarget.ex : ''}`;
+                    fb.className = 'explanation-box ok';
+                    fb.innerHTML = `
+                        <span class="exp-title">✅ Верно! (+10 XP)</span>
+                        <b>${trainerTarget.en}</b> — ${trainerTarget.ru}.
+                        ${trainerTarget.ex ? `<br><i>Пример в контексте: ${trainerTarget.ex}</i>` : ''}
+                    `;
                     state.mistakes = state.mistakes.filter(m => m.en !== trainerTarget.en);
                     addXp(10);
                     haptic('success');
                 } else {
-                    btn.classList.add('wrong');
-                    fb.className = 'feedback-banner err';
-                    fb.innerText = `Правильный перевод: ${trainerTarget.ru}. Добавлено в повторение.`;
+                    btn.className = 'option-btn wrong';
+                    fb.className = 'explanation-box err';
+                    fb.innerHTML = `
+                        <span class="exp-title">❌ Неправильный ответ</span>
+                        <span class="exp-correct-ans">Правильный перевод: ${trainerTarget.ru}</span>
+                        <b>Почему:</b> Слово <b>${trainerTarget.en}</b> означает «${trainerTarget.ru}»${trainerTarget.ex ? ` (например: <i>«${trainerTarget.ex}»</i>)` : ''}. А выбранный тобой перевод «${opt.ru}» относится к слову <b>${opt.en}</b>. Слово добавлено в список повторения.
+                    `;
                     if (!state.mistakes.some(m => m.en === trainerTarget.en)) {
                         state.mistakes.push(trainerTarget);
                         saveState();
