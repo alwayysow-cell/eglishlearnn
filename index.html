@@ -3,241 +3,247 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LinguaFlow — English Mini App</title>
+    <title>LinguaPro — Структурный курс английского</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: var(--tg-theme-bg-color, #0f172a);
-            --secondary-bg: var(--tg-theme-secondary-bg-color, #1e293b);
-            --text: var(--tg-theme-text-color, #f8fafc);
-            --hint: var(--tg-theme-hint-color, #94a3b8);
-            --accent: var(--tg-theme-button-color, #3b82f6);
-            --accent-text: var(--tg-theme-button-text-color, #ffffff);
+            --bg: var(--tg-theme-bg-color, #0b1120);
+            --card: var(--tg-theme-secondary-bg-color, #151f32);
+            --card-hover: rgba(255, 255, 255, 0.04);
+            --text: var(--tg-theme-text-color, #f1f5f9);
+            --muted: var(--tg-theme-hint-color, #94a3b8);
+            --primary: var(--tg-theme-button-color, #3b82f6);
+            --primary-text: var(--tg-theme-button-text-color, #ffffff);
+            --border: rgba(148, 163, 184, 0.14);
             --success: #10b981;
             --error: #ef4444;
             --warning: #f59e0b;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg); color: var(--text); padding: 14px; padding-bottom: 88px; min-height: 100vh; user-select: none; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text); padding: 16px 16px 96px; line-height: 1.5; }
 
-        /* Шапка */
-        .header {
+        /* Верхняя панель прогресса */
+        .top-bar {
             display: flex; justify-content: space-between; align-items: center;
-            background: var(--secondary-bg); padding: 12px 16px; border-radius: 16px; margin-bottom: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+            background: var(--card); border: 1px solid var(--border);
+            padding: 12px 16px; border-radius: 16px; margin-bottom: 18px;
         }
-        .badge { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 14px; }
-        .rank-pill { background: rgba(59, 130, 246, 0.18); color: #60a5fa; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .stat-group { display: flex; align-items: center; gap: 14px; }
+        .stat-item { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; }
+        .daily-goal { font-size: 12px; color: var(--muted); font-weight: 600; }
+        .daily-goal span { color: var(--success); font-weight: 700; }
 
-        /* Переключатель подрежимов внутри вкладки */
-        .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; background: var(--secondary-bg); padding: 5px; border-radius: 14px; }
-        .sub-tab {
-            flex: 1; padding: 8px; border: none; border-radius: 10px; background: transparent;
-            color: var(--hint); font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s;
+        /* Заголовки секций */
+        .section-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.3px; }
+        .section-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+        /* Карточки уровней CEFR */
+        .level-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+            padding: 16px; margin-bottom: 12px; cursor: pointer; transition: transform 0.15s, border-color 0.2s;
         }
-        .sub-tab.active { background: var(--accent); color: var(--accent-text); }
+        .level-card:active { transform: scale(0.99); }
+        .level-card.active-level { border-color: var(--primary); }
+        .level-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .cefr-badge {
+            font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 8px;
+            background: rgba(59, 130, 246, 0.15); color: #60a5fa;
+        }
+        .level-name { font-size: 16px; font-weight: 700; margin-left: 8px; }
+        .progress-track { width: 100%; height: 6px; background: rgba(148, 163, 184, 0.15); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { height: 100%; background: var(--success); border-radius: 99px; transition: width 0.4s ease; }
 
-        /* Экраны и карточки */
-        .screen { display: none; animation: fadeIn 0.2s ease; }
-        .screen.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        /* Список уроков внутри уровня */
+        .lesson-item {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer;
+        }
+        .lesson-item.completed { border-left: 4px solid var(--success); }
+        .lesson-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+        .lesson-info p { font-size: 12px; color: var(--muted); }
+        .lesson-status {
+            width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 700; background: rgba(59, 130, 246, 0.15); color: #60a5fa; flex-shrink: 0;
+        }
+        .lesson-item.completed .lesson-status { background: rgba(16, 185, 129, 0.18); color: var(--success); }
 
-        .card {
-            background: var(--secondary-bg); border-radius: 20px; padding: 20px; margin-bottom: 14px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        /* Экран прохождения урока */
+        .lesson-header-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .back-btn {
+            background: var(--card); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+        }
+        .step-dots { display: flex; gap: 6px; flex: 1; }
+        .step-dot { flex: 1; height: 5px; border-radius: 99px; background: rgba(148, 163, 184, 0.2); }
+        .step-dot.done { background: var(--success); }
+        .step-dot.current { background: var(--primary); }
+
+        /* Карточка контента урока */
+        .study-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+            padding: 20px; margin-bottom: 16px;
+        }
+        .step-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #60a5fa; letter-spacing: 0.6px; margin-bottom: 8px; display: block; }
+        .theory-box { font-size: 14px; color: var(--text); line-height: 1.6; }
+        .theory-rule { background: rgba(59, 130, 246, 0.1); border-left: 3px solid var(--primary); padding: 10px 12px; border-radius: 8px; margin: 10px 0; font-size: 13px; }
+
+        .word-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid var(--border);
+        }
+        .word-row:last-child { border-bottom: none; }
+        .word-en { font-size: 16px; font-weight: 700; }
+        .word-tr { font-size: 12px; color: var(--muted); font-family: monospace; }
+        .word-ru { font-size: 14px; color: var(--text); margin-top: 2px; }
+
+        .audio-btn {
+            background: rgba(59, 130, 246, 0.15); border: none; color: #60a5fa;
+            width: 38px; height: 38px; border-radius: 12px; font-size: 17px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .audio-btn-large {
+            width: 64px; height: 64px; border-radius: 20px; font-size: 26px; margin: 10px auto 16px;
         }
 
-        .word-title { font-size: 28px; font-weight: 800; margin-bottom: 6px; word-break: break-word; }
-        .level-tag { font-size: 11px; font-weight: 700; background: var(--accent); color: var(--accent-text); padding: 3px 8px; border-radius: 8px; text-transform: uppercase; }
-        .example-box { background: rgba(0,0,0,0.22); padding: 12px; border-radius: 12px; margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--hint); }
-
-        /* Кнопки */
+        /* Кнопки и варианты ответов */
         .btn {
-            width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 15px; font-weight: 600;
-            cursor: pointer; transition: transform 0.1s; margin-bottom: 10px;
-            background: var(--accent); color: var(--accent-text); display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 15px; font-weight: 700;
+            background: var(--primary); color: var(--primary-text); cursor: pointer; transition: opacity 0.15s;
         }
-        .btn:active { transform: scale(0.98); }
-        .btn-success { background: var(--success); color: #fff; }
-        .btn-danger { background: var(--error); color: #fff; }
-        .btn-option { background: rgba(255,255,255,0.06); color: var(--text); text-align: left; justify-content: flex-start; border: 1px solid rgba(255,255,255,0.08); }
-        .btn-option.correct { background: var(--success) !important; color: #fff; border-color: var(--success); }
-        .btn-option.wrong { background: var(--error) !important; color: #fff; border-color: var(--error); }
+        .btn:active { opacity: 0.85; }
+        .option-btn {
+            width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border);
+            background: var(--card); color: var(--text); font-size: 15px; font-weight: 600;
+            text-align: left; margin-bottom: 10px; cursor: pointer; transition: 0.15s;
+        }
+        .option-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: var(--success); }
+        .option-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--error); color: var(--error); }
 
-        .speak-btn {
-            background: rgba(59, 130, 246, 0.2); border: none; color: #60a5fa;
-            width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer;
-            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        input {
+            width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 15px; margin-bottom: 12px; outline: none;
         }
+        input:focus { border-color: var(--primary); }
 
-        /* Поля ввода */
-        input, select {
-            width: 100%; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.15);
-            background: rgba(0,0,0,0.25); color: var(--text); font-size: 15px; margin-bottom: 12px; outline: none;
+        .feedback-banner {
+            padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+            margin-bottom: 12px; display: none;
         }
+        .feedback-banner.ok { display: block; background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .feedback-banner.err { display: block; background: rgba(239, 68, 68, 0.15); color: var(--error); }
 
-        /* Flashcard (Карточка с переворотом) */
-        .flashcard {
-            min-height: 210px; display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; cursor: pointer; position: relative; border: 1px solid rgba(255,255,255,0.08);
-        }
-        .flashcard-hint { position: absolute; bottom: 14px; font-size: 12px; color: var(--hint); }
-
-        /* Конструктор фраз (Чипы слов) */
-        .sentence-area {
-            min-height: 58px; background: rgba(0,0,0,0.25); border-radius: 14px; padding: 10px;
-            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; border: 1px dashed rgba(255,255,255,0.2);
-        }
-        .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-        .word-chip {
-            background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid rgba(255,255,255,0.15);
-            padding: 8px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
-        }
-        .word-chip.used { opacity: 0.25; pointer-events: none; }
-
-        /* Чат */
-        .chat-box { height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; margin-bottom: 12px; }
-        .msg { max-width: 84%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; }
-        .msg.bot { background: rgba(255,255,255,0.08); align-self: flex-start; border-bottom-left-radius: 4px; }
-        .msg.user { background: var(--accent); color: var(--accent-text); align-self: flex-end; border-bottom-right-radius: 4px; }
-        .grammar-tip { font-size: 12px; color: #fde047; margin-top: 5px; display: block; }
+        /* Экраны */
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         /* Нижняя навигация */
-        .nav {
-            position: fixed; bottom: 0; left: 0; right: 0; background: var(--secondary-bg);
-            display: flex; justify-content: space-around; padding: 10px 4px; border-top: 1px solid rgba(255,255,255,0.08);
-            z-index: 100;
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+            border-top: 1px solid var(--border); display: flex; padding: 8px 0 12px; z-index: 50;
         }
-        .nav-item {
-            background: none; border: none; color: var(--hint); font-size: 11px; font-weight: 600;
-            display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+        .nav-btn {
+            flex: 1; background: none; border: none; color: var(--muted);
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            font-size: 11px; font-weight: 600; cursor: pointer;
         }
-        .nav-item span { font-size: 20px; }
-        .nav-item.active { color: var(--accent); }
+        .nav-btn span { font-size: 20px; }
+        .nav-btn.active { color: var(--primary); }
     </style>
 </head>
 <body>
 
     <!-- Верхняя панель -->
-    <div class="header">
-        <div class="badge">🔥 <span id="streak-val">1</span> дн.</div>
-        <div class="rank-pill" id="rank-val">🌱 Beginner</div>
-        <div class="badge">✨ <span id="xp-val">0</span> XP</div>
+    <div class="top-bar">
+        <div class="stat-group">
+            <div class="stat-item">🔥 <span id="streak-count">1</span> дн.</div>
+            <div class="stat-item">⭐ <span id="xp-count">0</span> XP</div>
+        </div>
+        <div class="daily-goal">Цель дня: <span id="daily-xp">0</span>/50 XP</div>
     </div>
 
-    <!-- ЭКРАН 1: СЛОВА (КВИЗ + КАРТОЧКИ) -->
-    <div id="screen-words" class="screen active">
-        <div class="sub-tabs">
-            <button class="sub-tab active" onclick="switchWordMode('quiz', this)">🎯 Квиз</button>
-            <button class="sub-tab" onclick="switchWordMode('cards', this)">🃏 Карточки</button>
+    <!-- ВКЛАДКА 1: ПРОГРАММА ОБУЧЕНИЯ (УРОВНИ -> УРОКИ -> ЗАНЯТИЕ) -->
+    <div id="tab-learn" class="screen active">
+        <!-- Вид 1: Список уровней CEFR -->
+        <div id="view-levels">
+            <div class="section-title">Программа обучения</div>
+            <div class="section-subtitle">Выбери свой уровень по международной шкале CEFR</div>
+            <div id="levels-container"></div>
         </div>
 
-        <!-- Режим Квиза -->
-        <div id="mode-quiz">
-            <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <span class="level-tag" id="quiz-level">B1</span>
-                    <button class="speak-btn" onclick="speakCurrentWord()">🔊</button>
-                </div>
-                <div class="word-title" id="quiz-word">Resilient</div>
-                <div style="color:var(--hint); font-size:13px;">Выбери правильный перевод:</div>
-                <div class="example-box" id="quiz-example" style="display:none;"></div>
+        <!-- Вид 2: Уроки выбранного уровня -->
+        <div id="view-lessons" style="display:none;">
+            <div class="lesson-header-bar">
+                <button class="back-btn" onclick="showLevels()">← Уровни</button>
+                <div style="font-weight:800; font-size:17px;" id="current-level-title">A1 — Beginner</div>
             </div>
-            <div id="quiz-options"></div>
-            <button class="btn" id="next-quiz-btn" style="display:none;" onclick="loadQuiz()">➡️ Следующее слово</button>
+            <div id="lessons-container"></div>
         </div>
 
-        <!-- Режим Карточек -->
-        <div id="mode-cards" style="display:none;">
-            <div class="card flashcard" onclick="flipCard()">
-                <button class="speak-btn" style="position:absolute; top:14px; right:14px;" onclick="event.stopPropagation(); speakFlashcard()">🔊</button>
-                <span class="level-tag" id="card-level" style="position:absolute; top:18px; left:18px;">B1</span>
-                <div class="word-title" id="card-front">Resilient</div>
-                <div id="card-back" style="display:none; margin-top:10px;">
-                    <div style="font-size:20px; font-weight:700; color:#60a5fa;" id="card-ru">Устойчивый</div>
-                    <div class="example-box" id="card-ex"></div>
-                </div>
-                <div class="flashcard-hint" id="card-hint">Нажми на карточку, чтобы перевернуть</div>
+        <!-- Вид 3: Прохождение конкретного урока -->
+        <div id="view-active-lesson" style="display:none;">
+            <div class="lesson-header-bar">
+                <button class="back-btn" onclick="exitLesson()">✕</button>
+                <div class="step-dots" id="lesson-steps-bar"></div>
             </div>
-            <div style="display:flex; gap:10px;">
-                <button class="btn btn-danger" onclick="nextCard(false)">Не помню</button>
-                <button class="btn btn-success" onclick="nextCard(true)">Знаю (+10 XP)</button>
-            </div>
+            <div id="lesson-stage-content"></div>
         </div>
     </div>
 
-    <!-- ЭКРАН 2: ПРАКТИКА (СПРИНТ + КОНСТРУКТОР ФРАЗ) -->
-    <div id="screen-practice" class="screen">
-        <div class="sub-tabs">
-            <button class="sub-tab active" onclick="switchPracticeMode('sprint', this)">✍️ Спринт</button>
-            <button class="sub-tab" onclick="switchPracticeMode('builder', this)">🧩 Фразы</button>
-        </div>
+    <!-- ВКЛАДКА 2: УМНЫЙ ТРЕНАЖЕР (СЛОВА И ОШИБКИ) -->
+    <div id="tab-trainer" class="screen">
+        <div class="section-title">Тренировка лексики</div>
+        <div class="section-subtitle">Закрепление изученных слов и работа над ошибками</div>
 
-        <!-- Подрежим Спринт -->
-        <div id="mode-sprint">
-            <div class="card">
-                <div style="color:var(--hint); font-size:13px; margin-bottom:6px;">Напиши слово на английском:</div>
-                <div class="word-title" id="sprint-ru">Неизбежный</div>
-                <div style="font-size:13px; color:#60a5fa; margin-top:6px;" id="sprint-hint">Подсказка: I•••••••••</div>
+        <div class="study-card" id="trainer-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span class="step-tag" id="trainer-tag">Слово из курса</span>
+                <button class="audio-btn" onclick="speakTrainerWord()">🔊</button>
             </div>
-            <input type="text" id="sprint-input" placeholder="Введи перевод на английском..." autocomplete="off">
-            <button class="btn" onclick="checkSprint()">Проверить (+25 XP)</button>
-            <div id="sprint-feedback" style="text-align:center; font-weight:700; margin-top:8px;"></div>
-        </div>
-
-        <!-- Подрежим Конструктор предложений -->
-        <div id="mode-builder" style="display:none;">
-            <div class="card">
-                <div style="color:var(--hint); font-size:13px; margin-bottom:6px;">Переведи предложение, нажимая на слова:</div>
-                <div style="font-size:20px; font-weight:700;" id="builder-ru">Перемены неизбежны.</div>
-            </div>
-            <div class="sentence-area" id="builder-answer"></div>
-            <div class="word-bank" id="builder-bank"></div>
-            <button class="btn" onclick="checkBuilder()">Проверить фразу (+30 XP)</button>
-            <div id="builder-feedback" style="text-align:center; font-weight:700; margin-top:8px;"></div>
+            <div style="font-size:26px; font-weight:800; margin-bottom:4px;" id="trainer-word">Loading...</div>
+            <div style="font-size:13px; color:var(--muted); margin-bottom:16px;" id="trainer-tr">[ˈləʊdɪŋ]</div>
+            <div id="trainer-options"></div>
+            <div class="feedback-banner" id="trainer-fb"></div>
+            <button class="btn" id="trainer-next-btn" style="display:none;" onclick="loadTrainerQuestion()">Продолжить</button>
         </div>
     </div>
 
-    <!-- ЭКРАН 3: ДИАЛОГИ (ROLEPLAY) -->
-    <div id="screen-chat" class="screen">
-        <select id="chat-scenario" onchange="resetChat()">
-            <option value="coffee">☕ Сценарий: Заказ кофе в Лондоне</option>
-            <option value="it">💻 Сценарий: Собеседование в IT-компанию</option>
-            <option value="travel">✈️ Сценарий: В аэропорту / Отеле</option>
-        </select>
-        <div class="card" style="padding:12px;">
-            <div class="chat-box" id="chat-box"></div>
-            <div style="display:flex; gap:8px;">
-                <input type="text" id="chat-input" placeholder="Пиши на английском..." style="margin-bottom:0;">
-                <button class="btn" style="width:auto; padding:0 18px; margin-bottom:0;" onclick="sendChatMessage()">➤</button>
+    <!-- ВКЛАДКА 3: ПРОФИЛЬ И СВОЙ СЛОВАРЬ -->
+    <div id="tab-profile" class="screen">
+        <div class="section-title">Мой прогресс</div>
+        <div class="section-subtitle">Статистика освоения уровней и личный словарь</div>
+
+        <div class="study-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span style="font-weight:700;">Пройдено уроков</span>
+                <span style="font-weight:800; color:#60a5fa;" id="stat-lessons">0 / 10</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span style="font-weight:700;">Слов в активном запасе</span>
+                <span style="font-weight:800; color:var(--success);" id="stat-words">0</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span style="font-weight:700;">Слов на повторении (ошибки)</span>
+                <span style="font-weight:800; color:var(--warning);" id="stat-mistakes">0</span>
             </div>
         </div>
-    </div>
 
-    <!-- ЭКРАН 4: СЛОВАРЬ И ОШИБКИ -->
-    <div id="screen-dict" class="screen">
-        <div class="card">
-            <h3 style="margin-bottom:8px;">🧠 Работа над ошибками (<span id="mistakes-count">0</span>)</h3>
-            <p style="font-size:13px; color:var(--hint); margin-bottom:12px;">Слова, в которых ты ошибся в квизе или карточках, попадают сюда.</p>
-            <button class="btn" onclick="startMistakesQuiz()">Повторить сложные слова</button>
-        </div>
-
-        <div class="card">
-            <h3 style="margin-bottom:10px;">➕ Добавить свое слово</h3>
-            <input type="text" id="new-en" placeholder="Английское слово (напр. Serendipity)">
-            <input type="text" id="new-ru" placeholder="Перевод (напр. Счастливая случайность)">
-            <input type="text" id="new-ex" placeholder="Пример в предложении (необязательно)">
-            <button class="btn" onclick="addCustomWord()">Сохранить в словарь (+20 XP)</button>
+        <div class="study-card">
+            <h4 style="margin-bottom:4px;">Добавить свое слово в тренажер</h4>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Оно сразу появится в общем пуле повторения.</p>
+            <input type="text" id="custom-en" placeholder="Слово на английском (например: Crucial)">
+            <input type="text" id="custom-ru" placeholder="Перевод (например: Ключевой / Важный)">
+            <button class="btn" onclick="addCustomWord()">Добавить слово (+15 XP)</button>
         </div>
     </div>
 
-    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-    <div class="nav">
-        <button class="nav-item active" onclick="switchTab('words', this)"><span>🎯</span>Слова</button>
-        <button class="nav-item" onclick="switchTab('practice', this)"><span>🧩</span>Практика</button>
-        <button class="nav-item" onclick="switchTab('chat', this)"><span>💬</span>Диалоги</button>
-        <button class="nav-item" onclick="switchTab('dict', this)"><span>📚</span>Словарь</button>
+    <!-- Нижняя навигация -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" onclick="switchNav('learn', this)"><span>🎓</span>Обучение</button>
+        <button class="nav-btn" onclick="switchNav('trainer', this)"><span>🧠</span>Тренажер</button>
+        <button class="nav-btn" onclick="switchNav('profile', this)"><span>📊</span>Профиль</button>
     </div>
 
 <script>
@@ -245,50 +251,265 @@
     tg.expand();
     tg.ready();
 
-    // База слов
-    const defaultWords = [
-        { en: "Resilient", ru: "Устойчивый / Гибкий", ex: "She is very resilient to stress.", lvl: "B2" },
-        { en: "Subtle", ru: "Тонкий / Неуловимый", ex: "There is a subtle difference.", lvl: "B2" },
-        { en: "Inevitable", ru: "Неизбежный", ex: "Change is inevitable.", lvl: "B1" },
-        { en: "Procrastinate", ru: "Откладывать на потом", ex: "Stop procrastinating and start coding!", lvl: "B1" },
-        { en: "Reliable", ru: "Надежный", ex: "He is a reliable friend.", lvl: "A2" },
-        { en: "Accomplish", ru: "Достигать / Выполнять", ex: "We accomplished our goal.", lvl: "B1" },
-        { en: "Figure out", ru: "Разобраться / Понять", ex: "I need to figure this out.", lvl: "B1" },
-        { en: "Exhausted", ru: "Измотанный / Уставший", ex: "I feel completely exhausted today.", lvl: "B1" },
-        { en: "Flawless", ru: "Безупречный", ex: "Your English is flawless!", lvl: "B2" },
-        { en: "Breathtaking", ru: "Захватывающий дух", ex: "The view from the mountain is breathtaking.", lvl: "B2" },
-        { en: "Opportunity", ru: "Возможность", ex: "Don't miss this great opportunity.", lvl: "A2" },
-        { en: "Assume", ru: "Предполагать", ex: "I assume you already know this.", lvl: "B1" }
+    // ================= СТРУКТУРА КУРСА ПО УРОВНЯМ (CEFR) =================
+    const COURSE_DATA = [
+        {
+            id: "A1",
+            title: "Beginner (Начальный)",
+            desc: "Базовая грамматика, знакомство, повседневные глаголы и простые фразы.",
+            lessons: [
+                {
+                    id: "a1_1",
+                    title: "Урок 1. Глагол To Be и знакомство",
+                    subtitle: "Основа построения любых предложений",
+                    theory: "В английском предложении всегда должен быть глагол. Если действия нет (например, «Я студент» или «Она дома»), используется глагол <b>to be</b> в формах <b>am / is / are</b>.",
+                    rule: "I am (Я есть) • He/She/It is (Он/Она есть) • You/We/They are (Ты/Мы/Они есть)",
+                    words: [
+                        { en: "To be", tr: "[tuː biː]", ru: "Быть, являться", ex: "I am ready to start." },
+                        { en: "Colleague", tr: "[ˈkɒliːɡ]", ru: "Коллега", ex: "He is my new colleague." },
+                        { en: "Busy", tr: "[ˈbɪzi]", ru: "Занятой", ex: "Sorry, I am very busy right now." },
+                        { en: "From", tr: "[frɒm]", ru: "Из, от (происхождение)", ex: "Where are you from?" }
+                    ],
+                    contextTask: {
+                        sentence: "She ___ a great designer from London.",
+                        options: ["is", "am", "are"],
+                        answer: "is",
+                        explain: "С местоимением She (она) всегда используется форма is."
+                    },
+                    translateTask: {
+                        ru: "Я очень занят сейчас.",
+                        en: "I am very busy right now",
+                        hint: "I am very..."
+                    }
+                },
+                {
+                    id: "a1_2",
+                    title: "Урок 2. Present Simple: Рутина и привычки",
+                    subtitle: "Как говорить о регулярных действиях",
+                    theory: "Время <b>Present Simple</b> описывает действия, которые происходят регулярно, вообще или по расписанию. Для <b>He / She / It</b> к глаголу добавляется окончание <b>-s</b>.",
+                    rule: "I work every day (Я работаю каждый день) — НО: He works every day (Он работает каждый день).",
+                    words: [
+                        { en: "Usually", tr: "[ˈjuːʒuəli]", ru: "Обычно", ex: "I usually wake up at 8 AM." },
+                        { en: "To prefer", tr: "[prɪˈfɜː]", ru: "Предпочитать", ex: "She prefers tea to coffee." },
+                        { en: "Every day", tr: "[ˈevri deɪ]", ru: "Каждый день", ex: "We practice English every day." },
+                        { en: "To understand", tr: "[ˌʌndəˈstænd]", ru: "Понимать", ex: "I understand your point." }
+                    ],
+                    contextTask: {
+                        sentence: "My brother ___ coffee every morning.",
+                        options: ["drinks", "drink", "drinking"],
+                        answer: "drinks",
+                        explain: "My brother = He (он), поэтому добавляем окончание -s."
+                    },
+                    translateTask: {
+                        ru: "Я понимаю тебя.",
+                        en: "I understand you",
+                        hint: "I under..."
+                    }
+                }
+            ]
+        },
+        {
+            id: "A2",
+            title: "Elementary (Базовый)",
+            desc: "Прошедшее время, планы на будущее, путешествия и общение в городе.",
+            lessons: [
+                {
+                    id: "a2_1",
+                    title: "Урок 1. Past Simple: События в прошлом",
+                    subtitle: "Правильные и неправильные глаголы",
+                    theory: "Чтобы рассказать о завершенном действии в прошлом (вчера, в прошлом году), к правильным глаголам добавляют <b>-ed</b>, а у неправильных берут 2-ю форму.",
+                    rule: "work → worked (работал) • go → went (ходил) • buy → bought (купил)",
+                    words: [
+                        { en: "Yesterday", tr: "[ˈjestədeɪ]", ru: "Вчера", ex: "We finished the project yesterday." },
+                        { en: "Decision", tr: "[dɪˈsɪʒn]", ru: "Решение", ex: "It was a difficult decision." },
+                        { en: "To arrive", tr: "[əˈraɪv]", ru: "Прибывать, приезжать", ex: "The train arrived on time." },
+                        { en: "Experience", tr: "[ɪkˈspɪəriəns]", ru: "Опыт, впечатление", ex: "It was an amazing experience." }
+                    ],
+                    contextTask: {
+                        sentence: "They ___ in Kazakhstan last week.",
+                        options: ["arrived", "arrive", "arrives"],
+                        answer: "arrived",
+                        explain: "Указатель прошлого времени last week требует прошедшей формы arrived."
+                    },
+                    translateTask: {
+                        ru: "Это было хорошее решение.",
+                        en: "It was a good decision",
+                        hint: "It was a good..."
+                    }
+                },
+                {
+                    id: "a2_2",
+                    title: "Урок 2. Планы на будущее (Going to / Will)",
+                    subtitle: "Разница между планом и спонтанным решением",
+                    theory: "Конструкция <b>to be going to</b> используется, когда вы запланировали что-то заранее. <b>Will</b> — когда решение принято прямо в момент речи.",
+                    rule: "I am going to learn Python (Я собираюсь учить Python — это план).",
+                    words: [
+                        { en: "To improve", tr: "[ɪmˈpruːv]", ru: "Улучшать", ex: "I am going to improve my English." },
+                        { en: "Goal", tr: "[ɡəʊl]", ru: "Цель", ex: "Our main goal is quality." },
+                        { en: "Soon", tr: "[suːn]", ru: "Скоро", ex: "See you soon!" },
+                        { en: "Opportunity", tr: "[ˌɒpəˈtjuːnəti]", ru: "Возможность", ex: "Don't miss this opportunity." }
+                    ],
+                    contextTask: {
+                        sentence: "We are ___ to launch a new website next month.",
+                        options: ["going", "go", "went"],
+                        answer: "going",
+                        explain: "Устойчивая конструкция планов на будущее: are going to + глагол."
+                    },
+                    translateTask: {
+                        ru: "Я собираюсь улучшить свой английский.",
+                        en: "I am going to improve my English",
+                        hint: "I am going to..."
+                    }
+                }
+            ]
+        },
+        {
+            id: "B1",
+            title: "Intermediate (Средний)",
+            desc: "Present Perfect, фразовые глаголы, выражение мнения и рабочая переписка.",
+            lessons: [
+                {
+                    id: "b1_1",
+                    title: "Урок 1. Present Perfect: Результат к настоящему",
+                    subtitle: "Связь прошлого с настоящим (have/has + V3)",
+                    theory: "<b>Present Perfect</b> используется, когда неважно, КОГДА произошло действие — важен его <b>результат сейчас</b>. Часто идет со словами <i>already</i> (уже), <i>yet</i> (еще не), <i>just</i> (только что).",
+                    rule: "I have already finished the task (Я уже закончил задачу — вот результат).",
+                    words: [
+                        { en: "To accomplish", tr: "[əˈkʌmplɪʃ]", ru: "Достигать, выполнять", ex: "We have accomplished all our goals." },
+                        { en: "To figure out", tr: "[ˈfɪɡər aʊt]", ru: "Разобраться, понять", ex: "I finally figured out how it works." },
+                        { en: "Reliable", tr: "[rɪˈlaɪəbl]", ru: "Надежный", ex: "This server is very reliable." },
+                        { en: "To postpone", tr: "[pəˈspəʊn]", ru: "Откладывать, переносить", ex: "They postponed the meeting." }
+                    ],
+                    contextTask: {
+                        sentence: "I have already ___ out how to fix this bug.",
+                        options: ["figured", "figure", "figuring"],
+                        answer: "figured",
+                        explain: "После have требуется 3-я форма глагола (figured)."
+                    },
+                    translateTask: {
+                        ru: "Мы отложили встречу.",
+                        en: "We postponed the meeting",
+                        hint: "We post..."
+                    }
+                },
+                {
+                    id: "b1_2",
+                    title: "Урок 2. Условные предложения (First Conditional)",
+                    subtitle: "Реальные условия в будущем",
+                    theory: "В предложениях с <b>If (если)</b> после самого слова <i>if</i> будущее время <b>will НЕ ставится</b> — используется Present Simple, а <i>will</i> ставится во второй части.",
+                    rule: "If you practice every day, you will speak fluently (Если будешь практиковаться, заговоришь свободно).",
+                    words: [
+                        { en: "Effort", tr: "[ˈefət]", ru: "Усилие", ex: "Success requires consistent effort." },
+                        { en: "To assume", tr: "[əˈsjuːm]", ru: "Предполагать, допускать", ex: "I assume you agree with this." },
+                        { en: "Exhausted", tr: "[ɪɡˈzɔːstɪd]", ru: "Измотанный, выжатый", ex: "I feel completely exhausted after work." },
+                        { en: "Essential", tr: "[ɪˈsenʃl]", ru: "Необходимый, важнейший", ex: "Practice is essential for progress." }
+                    ],
+                    contextTask: {
+                        sentence: "If you ___ more effort, you will get great results.",
+                        options: ["put", "will put", "putting"],
+                        answer: "put",
+                        explain: "В части с If используем Present Simple (put), без will."
+                    },
+                    translateTask: {
+                        ru: "Я полагаю, ты прав.",
+                        en: "I assume you are right",
+                        hint: "I assume..."
+                    }
+                }
+            ]
+        },
+        {
+            id: "B2",
+            title: "Upper-Intermediate (Выше среднего)",
+            desc: "Продвинутая лексика, идиомы, сложные конструкции и беглая речь.",
+            lessons: [
+                {
+                    id: "b2_1",
+                    title: "Урок 1. Точная лексика вместо базовых слов",
+                    subtitle: "Как звучать как носитель, а не как учебник",
+                    theory: "На уровне B2 важно заменять простые конструкции (<i>very good, very tired, inevitable</i>) на более точные и выразительные прилагательные.",
+                    rule: "Very good → Flawless / Outstanding • Unavoidable → Inevitable",
+                    words: [
+                        { en: "Resilient", tr: "[rɪˈzɪliənt]", ru: "Стойкий, гибкий к стрессу", ex: "Resilient people adapt quickly to change." },
+                        { en: "Inevitable", tr: "[ɪnˈevɪtəbl]", ru: "Неизбежный", ex: "Technological progress is inevitable." },
+                        { en: "Subtle", tr: "[ˈsʌtl]", ru: "Тонкий, едва уловимый", ex: "There is a subtle difference in meaning." },
+                        { en: "Flawless", tr: "[ˈflɔːləs]", ru: "Безупречный", ex: "The execution of the app is flawless." }
+                    ],
+                    contextTask: {
+                        sentence: "Change is ___, so we must learn to adapt.",
+                        options: ["inevitable", "subtle", "exhausted"],
+                        answer: "inevitable",
+                        explain: "По смыслу подходит inevitable (неизбежны)."
+                    },
+                    translateTask: {
+                        ru: "Перемены неизбежны.",
+                        en: "Change is inevitable",
+                        hint: "Change is..."
+                    }
+                }
+            ]
+        },
+        {
+            id: "C1",
+            title: "Advanced (Продвинутый)",
+            desc: "Нюансы смысла, академическая и бизнес-лексика, сложные обороты.",
+            lessons: [
+                {
+                    id: "c1_1",
+                    title: "Урок 1. Инверсия и эмфатические конструкции",
+                    subtitle: "Усиление смысла в речи и письме",
+                    theory: "На уровне C1 для эмоционального выделения используется <b>инверсия</b> — обратный порядок слов после отрицательных наречий (<i>Rarely, Never, Not only</i>).",
+                    rule: "Not only is it fast, but it is also secure (Он не только быстрый, но и безопасный).",
+                    words: [
+                        { en: "Ubiquitous", tr: "[juːˈbɪkwɪtəs]", ru: "Вездесущий, повсеместный", ex: "Smartphones have become ubiquitous." },
+                        { en: "To scrutinize", tr: "[ˈskruːtɪnaɪz]", ru: "Тщательно изучать, проверять", ex: "Investors scrutinized the financial report." },
+                        { en: "Mitigate", tr: "[ˈmɪtɪɡeɪt]", ru: "Смягчать, снижать (риски)", ex: "We need to mitigate potential risks." },
+                        { en: "Serendipity", tr: "[ˌserənˈdɪpəti]", ru: "Счастливая случайность", ex: "Finding this solution was pure serendipity." }
+                    ],
+                    contextTask: {
+                        sentence: "We must take steps to ___ the risks of data loss.",
+                        options: ["mitigate", "scrutinize", "postpone"],
+                        answer: "mitigate",
+                        explain: "Устойчивое бизнес-выражение: mitigate risks (снизить риски)."
+                    },
+                    translateTask: {
+                        ru: "Нам нужно снизить риски.",
+                        en: "We need to mitigate risks",
+                        hint: "We need to mit..."
+                    }
+                }
+            ]
+        }
     ];
 
-    // База предложений для конструктора
-    const sentences = [
-        { ru: "Перемены неизбежны.", en: ["Change", "is", "inevitable"], extra: ["are", "subtle"] },
-        { ru: "Мне нужно в этом разобраться.", en: ["I", "need", "to", "figure", "this", "out"], extra: ["must", "up"] },
-        { ru: "Он очень надежный друг.", en: ["He", "is", "a", "reliable", "friend"], extra: ["the", "exhausted"] },
-        { ru: "Не упусти эту возможность.", en: ["Don't", "miss", "this", "opportunity"], extra: ["lose", "that"] },
-        { ru: "Мы достигли нашей цели.", en: ["We", "accomplished", "our", "goal"], extra: ["made", "their"] }
-    ];
-
-    // Состояние в localStorage
-    let state = JSON.parse(localStorage.getItem('linguaflow_v2')) || {
+    // ================= СОСТОЯНИЕ ПОЛЬЗОВАТЕЛЯ =================
+    let state = JSON.parse(localStorage.getItem('linguapro_v3')) || {
         xp: 0,
+        dailyXp: 0,
         streak: 1,
         lastDate: new Date().toDateString(),
-        words: defaultWords,
+        completedLessons: [],
+        customWords: [],
         mistakes: []
     };
 
     const today = new Date().toDateString();
     if (state.lastDate !== today) {
         state.streak += 1;
+        state.dailyXp = 0;
         state.lastDate = today;
         saveState();
     }
 
     function saveState() {
-        localStorage.setItem('linguaflow_v2', JSON.stringify(state));
-        updateHeader();
+        localStorage.setItem('linguapro_v3', JSON.stringify(state));
+        updateTopBar();
+    }
+
+    function addXp(amount) {
+        state.xp += amount;
+        state.dailyXp += amount;
+        saveState();
     }
 
     function haptic(type = 'light') {
@@ -297,320 +518,379 @@
         else tg.HapticFeedback.impactOccurred(type);
     }
 
-    function updateHeader() {
-        document.getElementById('xp-val').innerText = state.xp;
-        document.getElementById('streak-val').innerText = state.streak;
-        document.getElementById('mistakes-count').innerText = state.mistakes.length;
-
-        let rank = "🌱 Beginner";
-        if (state.xp >= 100) rank = "📘 Elementary";
-        if (state.xp >= 300) rank = "🚀 Intermediate";
-        if (state.xp >= 700) rank = "🔥 Upper-Int";
-        if (state.xp >= 1500) rank = "👑 Native Vibes";
-        document.getElementById('rank-val').innerText = rank;
-    }
-
-    // Навигация
-    function switchTab(tabName, el) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        document.getElementById('screen-' + tabName).classList.add('active');
-        el.classList.add('active');
-        haptic('light');
-    }
-
-    function switchWordMode(mode, el) {
-        el.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
-        el.classList.add('active');
-        document.getElementById('mode-quiz').style.display = mode === 'quiz' ? 'block' : 'none';
-        document.getElementById('mode-cards').style.display = mode === 'cards' ? 'block' : 'none';
-        if (mode === 'cards') loadFlashcard();
-    }
-
-    function switchPracticeMode(mode, el) {
-        el.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
-        el.classList.add('active');
-        document.getElementById('mode-sprint').style.display = mode === 'sprint' ? 'block' : 'none';
-        document.getElementById('mode-builder').style.display = mode === 'builder' ? 'block' : 'none';
-        if (mode === 'builder') loadBuilder();
-    }
-
-    // Озвучка (TTS)
-    function speakText(text) {
+    function speak(text) {
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'en-US';
-            u.rate = 0.92;
+            u.rate = 0.9;
             window.speechSynthesis.speak(u);
         }
     }
 
-    // ================= 1. КВИЗ =================
-    let currentWordObj = null;
-    let isMistakeMode = false;
+    function updateTopBar() {
+        document.getElementById('xp-count').innerText = state.xp;
+        document.getElementById('streak-count').innerText = state.streak;
+        document.getElementById('daily-xp').innerText = state.dailyXp;
+    }
 
-    function speakCurrentWord() { if (currentWordObj) speakText(currentWordObj.en); }
+    // ================= НАВИГАЦИЯ =================
+    function switchNav(tab, btn) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+        btn.classList.add('active');
+        haptic('light');
 
-    function loadQuiz() {
-        document.getElementById('next-quiz-btn').style.display = 'none';
-        document.getElementById('quiz-example').style.display = 'none';
-        const pool = (isMistakeMode && state.mistakes.length > 0) ? state.mistakes : state.words;
-        currentWordObj = pool[Math.floor(Math.random() * pool.length)];
+        if (tab === 'learn') showLevels();
+        if (tab === 'trainer') loadTrainerQuestion();
+        if (tab === 'profile') renderProfile();
+    }
 
-        document.getElementById('quiz-word').innerText = currentWordObj.en;
-        document.getElementById('quiz-level').innerText = isMistakeMode ? "🧠 Повтор" : currentWordObj.lvl;
+    // ================= ЭКРАН 1: УРОВНИ И УРОКИ =================
+    let currentLevelObj = null;
+    let currentLessonObj = null;
+    let currentStage = 0; // 0: Теория+Слова, 1: Аудирование, 2: Контекст, 3: Перевод
 
-        let others = state.words.filter(w => w.en !== currentWordObj.en).sort(() => 0.5 - Math.random());
-        let options = [currentWordObj, ...others.slice(0, 3)].sort(() => 0.5 - Math.random());
+    function renderLevels() {
+        const container = document.getElementById('levels-container');
+        container.innerHTML = '';
 
-        const box = document.getElementById('quiz-options');
+        COURSE_DATA.forEach(lvl => {
+            const total = lvl.lessons.length;
+            const done = lvl.lessons.filter(l => state.completedLessons.includes(l.id)).length;
+            const pct = Math.round((done / total) * 100);
+
+            const card = document.createElement('div');
+            card.className = 'level-card' + (pct > 0 && pct < 100 ? ' active-level' : '');
+            card.onclick = () => openLevel(lvl);
+            card.innerHTML = `
+                <div class="level-header">
+                    <div>
+                        <span class="cefr-badge">${lvl.id}</span>
+                        <span class="level-name">${lvl.title}</span>
+                    </div>
+                    <span style="font-size:13px; font-weight:700; color:var(--muted);">${done}/${total}</span>
+                </div>
+                <p style="font-size:13px; color:var(--muted);">${lvl.desc}</p>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function showLevels() {
+        document.getElementById('view-levels').style.display = 'block';
+        document.getElementById('view-lessons').style.display = 'none';
+        document.getElementById('view-active-lesson').style.display = 'none';
+        renderLevels();
+    }
+
+    function openLevel(lvl) {
+        currentLevelObj = lvl;
+        document.getElementById('view-levels').style.display = 'none';
+        document.getElementById('view-lessons').style.display = 'block';
+        document.getElementById('current-level-title').innerText = `${lvl.id} — ${lvl.title}`;
+
+        const list = document.getElementById('lessons-container');
+        list.innerHTML = '';
+
+        lvl.lessons.forEach((lesson, idx) => {
+            const isDone = state.completedLessons.includes(lesson.id);
+            const item = document.createElement('div');
+            item.className = 'lesson-item' + (isDone ? ' completed' : '');
+            item.onclick = () => startLesson(lesson);
+            item.innerHTML = `
+                <div class="lesson-info">
+                    <h4>${lesson.title}</h4>
+                    <p>${lesson.subtitle}</p>
+                </div>
+                <div class="lesson-status">${isDone ? '✓' : (idx + 1)}</div>
+            `;
+            list.appendChild(item);
+        });
+        haptic('light');
+    }
+
+    function startLesson(lesson) {
+        currentLessonObj = lesson;
+        currentStage = 0;
+        document.getElementById('view-lessons').style.display = 'none';
+        document.getElementById('view-active-lesson').style.display = 'block';
+        renderLessonStage();
+    }
+
+    function exitLesson() {
+        openLevel(currentLevelObj);
+    }
+
+    function renderLessonStage() {
+        // Отрисовка прогресса этапов (4 шага)
+        const bar = document.getElementById('lesson-steps-bar');
+        bar.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'step-dot' + (i < currentStage ? ' done' : (i === currentStage ? ' current' : ''));
+            bar.appendChild(dot);
+        }
+
+        const box = document.getElementById('lesson-stage-content');
+        const l = currentLessonObj;
+
+        // ЭТАП 0: ТЕОРИЯ И СЛОВАРЬ УРОКА
+        if (currentStage === 0) {
+            let wordsHtml = l.words.map(w => `
+                <div class="word-row">
+                    <div>
+                        <div class="word-en">${w.en} <span class="word-tr">${w.tr}</span></div>
+                        <div class="word-ru">${w.ru}</div>
+                    </div>
+                    <button class="audio-btn" onclick="speak('${w.en.replace(/'/g, "\\'")}')">🔊</button>
+                </div>
+            `).join('');
+
+            box.innerHTML = `
+                <div class="study-card">
+                    <span class="step-tag">Этап 1 из 4 • Теория</span>
+                    <h3 style="margin-bottom:8px;">${l.title}</h3>
+                    <div class="theory-box">${l.theory}</div>
+                    <div class="theory-rule">${l.rule}</div>
+                </div>
+                <div class="study-card">
+                    <span class="step-tag">Лексика урока (нажми 🔊)</span>
+                    ${wordsHtml}
+                </div>
+                <button class="btn" onclick="nextStage()">Перейти к практике →</button>
+            `;
+        }
+
+        // ЭТАП 1: АУДИРОВАНИЕ (ВОСПРИЯТИЕ НА СЛУХ)
+        else if (currentStage === 1) {
+            const targetWord = l.words[0];
+            const options = [...l.words].sort(() => 0.5 - Math.random());
+            setTimeout(() => speak(targetWord.en), 300);
+
+            box.innerHTML = `
+                <div class="study-card" style="text-align:center;">
+                    <span class="step-tag">Этап 2 из 4 • Аудирование</span>
+                    <p style="font-size:14px; color:var(--muted);">Прослушай слово и выбери его перевод:</p>
+                    <button class="audio-btn audio-btn-large" onclick="speak('${targetWord.en.replace(/'/g, "\\'")}')">🔊</button>
+                </div>
+                <div id="stage1-opts"></div>
+                <div class="feedback-banner" id="stage1-fb"></div>
+                <button class="btn" id="stage1-next" style="display:none;" onclick="nextStage()">Далее →</button>
+            `;
+
+            const optsDiv = document.getElementById('stage1-opts');
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt.ru;
+                btn.onclick = () => {
+                    optsDiv.querySelectorAll('button').forEach(b => b.disabled = true);
+                    const fb = document.getElementById('stage1-fb');
+                    if (opt.en === targetWord.en) {
+                        btn.classList.add('correct');
+                        fb.className = 'feedback-banner ok';
+                        fb.innerText = `Верно! Прозвучало слово «${targetWord.en}».`;
+                        haptic('success');
+                    } else {
+                        btn.classList.add('wrong');
+                        fb.className = 'feedback-banner err';
+                        fb.innerText = `Ошибка. Это было «${targetWord.en}» — ${targetWord.ru}.`;
+                        haptic('error');
+                    }
+                    document.getElementById('stage1-next').style.display = 'block';
+                };
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        // ЭТАП 2: КОНТЕКСТ И ГРАММАТИКА
+        else if (currentStage === 2) {
+            const task = l.contextTask;
+            const shuffled = [...task.options].sort(() => 0.5 - Math.random());
+
+            box.innerHTML = `
+                <div class="study-card">
+                    <span class="step-tag">Этап 3 из 4 • Грамматика в контексте</span>
+                    <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Заполни пропуск в предложении:</p>
+                    <div style="font-size:19px; font-weight:700; line-height:1.4;">${task.sentence}</div>
+                </div>
+                <div id="stage2-opts"></div>
+                <div class="feedback-banner" id="stage2-fb"></div>
+                <button class="btn" id="stage2-next" style="display:none;" onclick="nextStage()">Далее →</button>
+            `;
+
+            const optsDiv = document.getElementById('stage2-opts');
+            shuffled.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    optsDiv.querySelectorAll('button').forEach(b => b.disabled = true);
+                    const fb = document.getElementById('stage2-fb');
+                    if (opt === task.answer) {
+                        btn.classList.add('correct');
+                        fb.className = 'feedback-banner ok';
+                        fb.innerText = `Отлично! ${task.explain}`;
+                        speak(task.sentence.replace('___', task.answer));
+                        haptic('success');
+                    } else {
+                        btn.classList.add('wrong');
+                        fb.className = 'feedback-banner err';
+                        fb.innerText = `Неверно. Правильно: «${task.answer}». ${task.explain}`;
+                        haptic('error');
+                    }
+                    document.getElementById('stage2-next').style.display = 'block';
+                };
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        // ЭТАП 3: ПИСЬМЕННЫЙ ПЕРЕВОД С РУССКОГО
+        else if (currentStage === 3) {
+            const tr = l.translateTask;
+            box.innerHTML = `
+                <div class="study-card">
+                    <span class="step-tag">Этап 4 из 4 • Финальная проверка</span>
+                    <p style="font-size:13px; color:var(--muted); margin-bottom:6px;">Переведи фразу на английский:</p>
+                    <div style="font-size:19px; font-weight:800; margin-bottom:8px;">«${tr.ru}»</div>
+                    <div style="font-size:12px; color:#60a5fa;">Начало: ${tr.hint}</div>
+                </div>
+                <input type="text" id="stage3-input" placeholder="Введи перевод на английском..." autocomplete="off">
+                <div class="feedback-banner" id="stage3-fb"></div>
+                <button class="btn" id="stage3-check" onclick="checkStage3()">Проверить и завершить урок</button>
+            `;
+        }
+    }
+
+    function nextStage() {
+        currentStage++;
+        renderLessonStage();
+    }
+
+    function checkStage3() {
+        const input = document.getElementById('stage3-input').value.trim().replace(/[.!?]/g, '').toLowerCase();
+        const target = currentLessonObj.translateTask.en.trim().replace(/[.!?]/g, '').toLowerCase();
+        const fb = document.getElementById('stage3-fb');
+
+        if (input === target) {
+            fb.className = 'feedback-banner ok';
+            fb.innerText = `🎉 Урок пройден! +50 XP начислено.`;
+            speak(currentLessonObj.translateTask.en);
+            haptic('success');
+
+            if (!state.completedLessons.includes(currentLessonObj.id)) {
+                state.completedLessons.push(currentLessonObj.id);
+            }
+            addXp(50);
+
+            const btn = document.getElementById('stage3-check');
+            btn.innerText = "Вернуться к списку уроков";
+            btn.onclick = () => openLevel(currentLevelObj);
+        } else {
+            fb.className = 'feedback-banner err';
+            fb.innerText = `Почти! Правильный вариант: «${currentLessonObj.translateTask.en}»`;
+            haptic('error');
+        }
+    }
+
+    // ================= ЭКРАН 2: ТРЕНАЖЕР СЛОВ =================
+    function getAllWords() {
+        let all = [...state.customWords];
+        COURSE_DATA.forEach(lvl => {
+            lvl.lessons.forEach(les => {
+                les.words.forEach(w => all.push({ ...w, lvl: lvl.id }));
+            });
+        });
+        return all;
+    }
+
+    let trainerTarget = null;
+    function speakTrainerWord() { if (trainerTarget) speak(trainerTarget.en); }
+
+    function loadTrainerQuestion() {
+        document.getElementById('trainer-next-btn').style.display = 'none';
+        const fb = document.getElementById('trainer-fb');
+        fb.className = 'feedback-banner';
+        fb.style.display = 'none';
+
+        const all = getAllWords();
+        // Приоритет отдаем словам из списка ошибок (70% шанс)
+        if (state.mistakes.length > 0 && Math.random() < 0.7) {
+            trainerTarget = state.mistakes[Math.floor(Math.random() * state.mistakes.length)];
+            document.getElementById('trainer-tag').innerText = "🧠 Работа над ошибками";
+        } else {
+            trainerTarget = all[Math.floor(Math.random() * all.length)];
+            document.getElementById('trainer-tag').innerText = `Уровень ${trainerTarget.lvl || 'Custom'}`;
+        }
+
+        document.getElementById('trainer-word').innerText = trainerTarget.en;
+        document.getElementById('trainer-tr').innerText = trainerTarget.tr || '';
+
+        const distractors = all.filter(w => w.en !== trainerTarget.en).sort(() => 0.5 - Math.random()).slice(0, 3);
+        const options = [trainerTarget, ...distractors].sort(() => 0.5 - Math.random());
+
+        const box = document.getElementById('trainer-options');
         box.innerHTML = '';
         options.forEach(opt => {
             const btn = document.createElement('button');
-            btn.className = 'btn btn-option';
+            btn.className = 'option-btn';
             btn.innerText = opt.ru;
-            btn.onclick = () => handleQuizChoice(btn, opt.en === currentWordObj.en);
+            btn.onclick = () => {
+                box.querySelectorAll('button').forEach(b => b.disabled = true);
+                if (opt.en === trainerTarget.en) {
+                    btn.classList.add('correct');
+                    fb.className = 'feedback-banner ok';
+                    fb.innerText = `Верно! (+10 XP) ${trainerTarget.ex ? '• ' + trainerTarget.ex : ''}`;
+                    state.mistakes = state.mistakes.filter(m => m.en !== trainerTarget.en);
+                    addXp(10);
+                    haptic('success');
+                } else {
+                    btn.classList.add('wrong');
+                    fb.className = 'feedback-banner err';
+                    fb.innerText = `Правильный перевод: ${trainerTarget.ru}. Добавлено в повторение.`;
+                    if (!state.mistakes.some(m => m.en === trainerTarget.en)) {
+                        state.mistakes.push(trainerTarget);
+                        saveState();
+                    }
+                    haptic('error');
+                }
+                speak(trainerTarget.en);
+                document.getElementById('trainer-next-btn').style.display = 'block';
+            };
             box.appendChild(btn);
         });
     }
 
-    function handleQuizChoice(btn, isCorrect) {
-        const buttons = document.querySelectorAll('#quiz-options .btn-option');
-        buttons.forEach(b => b.disabled = true);
-
-        if (isCorrect) {
-            btn.classList.add('correct');
-            state.xp += 15;
-            state.mistakes = state.mistakes.filter(m => m.en !== currentWordObj.en);
-            haptic('success');
-        } else {
-            btn.classList.add('wrong');
-            buttons.forEach(b => { if (b.innerText === currentWordObj.ru) b.classList.add('correct'); });
-            if (!state.mistakes.some(m => m.en === currentWordObj.en)) state.mistakes.push(currentWordObj);
-            haptic('error');
-        }
-
-        speakText(currentWordObj.en);
-        if (currentWordObj.ex) {
-            const exBox = document.getElementById('quiz-example');
-            exBox.innerText = "💡 " + currentWordObj.ex;
-            exBox.style.display = 'block';
-        }
-        document.getElementById('next-quiz-btn').style.display = 'block';
-        saveState();
+    // ================= ЭКРАН 3: ПРОФИЛЬ И СВОЙ СЛОВАРЬ =================
+    function renderProfile() {
+        const totalLessons = COURSE_DATA.reduce((acc, l) => acc + l.lessons.length, 0);
+        document.getElementById('stat-lessons').innerText = `${state.completedLessons.length} / ${totalLessons}`;
+        document.getElementById('stat-words').innerText = getAllWords().length;
+        document.getElementById('stat-mistakes').innerText = state.mistakes.length;
     }
 
-    function startMistakesQuiz() {
-        if (state.mistakes.length === 0) {
-            tg.showAlert("Ошибок нет! Все слова выучены.");
-            return;
-        }
-        isMistakeMode = true;
-        switchTab('words', document.querySelector('.nav-item'));
-        switchWordMode('quiz', document.querySelector('#screen-words .sub-tab'));
-        loadQuiz();
-    }
-
-    // ================= 2. КАРТОЧКИ (FLASHCARDS) =================
-    let flashcardObj = null;
-    function speakFlashcard() { if (flashcardObj) speakText(flashcardObj.en); }
-
-    function loadFlashcard() {
-        flashcardObj = state.words[Math.floor(Math.random() * state.words.length)];
-        document.getElementById('card-front').innerText = flashcardObj.en;
-        document.getElementById('card-level').innerText = flashcardObj.lvl;
-        document.getElementById('card-ru').innerText = flashcardObj.ru;
-        document.getElementById('card-ex').innerText = flashcardObj.ex || "Без примера";
-        document.getElementById('card-back').style.display = 'none';
-        document.getElementById('card-hint').style.display = 'block';
-    }
-
-    function flipCard() {
-        document.getElementById('card-back').style.display = 'block';
-        document.getElementById('card-hint').style.display = 'none';
-        speakText(flashcardObj.en);
-        haptic('light');
-    }
-
-    function nextCard(known) {
-        if (known) {
-            state.xp += 10;
-            state.mistakes = state.mistakes.filter(m => m.en !== flashcardObj.en);
-            haptic('success');
-        } else {
-            if (!state.mistakes.some(m => m.en === flashcardObj.en)) state.mistakes.push(flashcardObj);
-            haptic('warning');
-        }
-        saveState();
-        loadFlashcard();
-    }
-
-    // ================= 3. СПРИНТ (ПРАВОПИСАНИЕ) =================
-    let sprintTarget = null;
-    function loadSprint() {
-        sprintTarget = state.words[Math.floor(Math.random() * state.words.length)];
-        document.getElementById('sprint-ru').innerText = sprintTarget.ru;
-        document.getElementById('sprint-hint').innerText = `Подсказка: ${sprintTarget.en[0]}${'•'.repeat(sprintTarget.en.length - 1)} (${sprintTarget.en.length} симв.)`;
-        document.getElementById('sprint-input').value = '';
-        document.getElementById('sprint-feedback').innerText = '';
-    }
-
-    function checkSprint() {
-        const val = document.getElementById('sprint-input').value.trim().toLowerCase();
-        const fb = document.getElementById('sprint-feedback');
-        if (val === sprintTarget.en.toLowerCase()) {
-            fb.style.color = 'var(--success)';
-            fb.innerText = `🔥 Идеально! +25 XP (${sprintTarget.en})`;
-            state.xp += 25;
-            speakText(sprintTarget.en);
-            haptic('success');
-            saveState();
-            setTimeout(loadSprint, 1200);
-        } else {
-            fb.style.color = 'var(--error)';
-            fb.innerText = `❌ Правильно: ${sprintTarget.en}`;
-            haptic('error');
-        }
-    }
-
-    // ================= 4. КОНСТРУКТОР ПРЕДЛОЖЕНИЙ =================
-    let currentSentence = null;
-    let selectedWords = [];
-
-    function loadBuilder() {
-        currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
-        selectedWords = [];
-        document.getElementById('builder-ru').innerText = currentSentence.ru;
-        document.getElementById('builder-feedback').innerText = '';
-
-        const pool = [...currentSentence.en, ...currentSentence.extra].sort(() => 0.5 - Math.random());
-        const bank = document.getElementById('builder-bank');
-        bank.innerHTML = '';
-
-        pool.forEach((word, idx) => {
-            const chip = document.createElement('button');
-            chip.className = 'word-chip';
-            chip.innerText = word;
-            chip.dataset.idx = idx;
-            chip.onclick = () => selectBuilderWord(word, chip);
-            bank.appendChild(chip);
-        });
-        renderBuilderAnswer();
-    }
-
-    function selectBuilderWord(word, chipEl) {
-        chipEl.classList.add('used');
-        selectedWords.push({ word, chipEl });
-        haptic('light');
-        renderBuilderAnswer();
-    }
-
-    function renderBuilderAnswer() {
-        const ansBox = document.getElementById('builder-answer');
-        ansBox.innerHTML = '';
-        selectedWords.forEach((item, index) => {
-            const chip = document.createElement('button');
-            chip.className = 'word-chip';
-            chip.style.background = 'var(--accent)';
-            chip.innerText = item.word;
-            chip.onclick = () => {
-                item.chipEl.classList.remove('used');
-                selectedWords.splice(index, 1);
-                renderBuilderAnswer();
-            };
-            ansBox.appendChild(chip);
-        });
-    }
-
-    function checkBuilder() {
-        const userStr = selectedWords.map(i => i.word).join(' ');
-        const targetStr = currentSentence.en.join(' ');
-        const fb = document.getElementById('builder-feedback');
-
-        if (userStr === targetStr) {
-            fb.style.color = 'var(--success)';
-            fb.innerText = "🎉 Отлично! Фраза собрана верно (+30 XP)";
-            state.xp += 30;
-            speakText(targetStr);
-            haptic('success');
-            saveState();
-            setTimeout(loadBuilder, 1400);
-        } else {
-            fb.style.color = 'var(--error)';
-            fb.innerText = `❌ Попробуй еще раз. Правильно: "${targetStr}"`;
-            haptic('error');
-        }
-    }
-
-    // ================= 5. ДИАЛОГИ =================
-    const scenarios = {
-        coffee: "Hi there! Welcome to London Coffee House. What can I get started for you today?",
-        it: "Hello! Thanks for joining the interview. Tell me briefly about your experience in development.",
-        travel: "Good evening! Welcome to Grand Hotel. Do you have a reservation under your name?"
-    };
-
-    function resetChat() {
-        const sc = document.getElementById('chat-scenario').value;
-        document.getElementById('chat-box').innerHTML =
-            `<div class="msg bot">${scenarios[sc]} <button class="speak-btn" style="width:26px;height:26px;font-size:13px;" onclick="speakText('${scenarios[sc]}')">🔊</button></div>`;
-    }
-
-    function sendChatMessage() {
-        const input = document.getElementById('chat-input');
-        const text = input.value.trim();
-        if (!text) return;
-
-        const box = document.getElementById('chat-box');
-        let tip = "";
-        if (/\bi\b/.test(text)) tip = "💡 «I» (я) всегда пишется с заглавной буквы.";
-        else if (text.toLowerCase().includes("i want coffee")) tip = "💡 Вежливее сказать: «I'd like a coffee, please».";
-
-        box.innerHTML += `<div class="msg user">${text}${tip ? `<span class="grammar-tip">${tip}</span>` : ''}</div>`;
-        input.value = '';
-        state.xp += 10;
-        saveState();
-
-        setTimeout(() => {
-            const replies = [
-                "Got it! Anything else you would like to add?",
-                "That sounds great! How long have you been practicing that?",
-                "Sure thing! Could you give me a bit more detail?",
-                "Awesome! Let's move to the next question."
-            ];
-            const reply = replies[Math.floor(Math.random() * replies.length)];
-            box.innerHTML += `<div class="msg bot">${reply} <button class="speak-btn" style="width:26px;height:26px;font-size:13px;" onclick="speakText('${reply}')">🔊</button></div>`;
-            box.scrollTop = box.scrollHeight;
-            speakText(reply);
-        }, 500);
-    }
-
-    // ================= 6. ДОБАВЛЕНИЕ СВОЕГО СЛОВА =================
     function addCustomWord() {
-        const en = document.getElementById('new-en').value.trim();
-        const ru = document.getElementById('new-ru').value.trim();
-        const ex = document.getElementById('new-ex').value.trim();
-
+        const en = document.getElementById('custom-en').value.trim();
+        const ru = document.getElementById('custom-ru').value.trim();
         if (!en || !ru) {
-            tg.showAlert("Заполни слово и перевод!");
+            tg.showAlert("Заполни слово на английском и его перевод.");
             return;
         }
-        state.words.push({ en, ru, ex, lvl: "Custom" });
-        state.xp += 20;
-        saveState();
+        state.customWords.push({ en, ru, tr: "", ex: "", lvl: "Мой словарь" });
+        addXp(15);
         haptic('success');
-
-        document.getElementById('new-en').value = '';
-        document.getElementById('new-ru').value = '';
-        document.getElementById('new-ex').value = '';
-        tg.showAlert(`Слово "${en}" добавлено в словарь! (+20 XP)`);
+        document.getElementById('custom-en').value = '';
+        document.getElementById('custom-ru').value = '';
+        renderProfile();
+        tg.showAlert(`Слово «${en}» добавлено в тренажер!`);
     }
 
-    // Запуск
-    updateHeader();
-    loadQuiz();
-    loadSprint();
-    resetChat();
+    // Инициализация
+    updateTopBar();
+    renderLevels();
 </script>
 </body>
 </html>
